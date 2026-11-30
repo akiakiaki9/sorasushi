@@ -1,0 +1,80 @@
+.delivery-page {
+    padding: 60px 0;
+}
+
+.delivery-page h1 {
+    font-size: 42px;
+    font-weight: 800;
+    margin-bottom: 40px;
+    text-align: center;
+}
+
+.delivery-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-bottom: 60px;
+}
+
+.delivery-card {
+    background: var(--bg-card);
+    padding: 30px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    text-align: center;
+}
+
+.del-icon {
+    font-size: 40px;
+    display: block;
+    margin-bottom: 16px;
+}
+
+.delivery-card h3 {
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+
+.delivery-card p {
+    color: var(--text-muted);
+    font-size: 15px;
+}
+
+.delivery-info {
+    background: var(--bg-card);
+    padding: 40px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+}
+
+.delivery-info h2 {
+    font-size: 24px;
+    margin-bottom: 20px;
+}
+
+.delivery-info ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.delivery-info li {
+    position: relative;
+    padding-left: 24px;
+    color: var(--text-muted);
+}
+
+.delivery-info li::before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    color: var(--primary);
+    font-weight: 700;
+}
+
+@media (max-width: 768px) {
+    .delivery-grid {
+        grid-template-columns: 1fr;
+    }
+}

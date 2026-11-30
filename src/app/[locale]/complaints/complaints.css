@@ -1,0 +1,60 @@
+.complaints-page {
+    padding: 60px 0;
+    max-width: 700px;
+}
+
+.complaints-header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.complaints-header h1 {
+    font-size: 36px;
+    font-weight: 800;
+    margin-bottom: 12px;
+}
+
+.complaints-header p {
+    color: var(--text-muted);
+}
+
+.complaints-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    background: var(--bg-card);
+    padding: 40px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+}
+
+.captcha {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.captcha span {
+    font-weight: 600;
+    font-size: 18px;
+    white-space: nowrap;
+}
+
+.captcha input {
+    width: 100px;
+    text-align: center;
+}
+
+.complaints-success {
+    text-align: center;
+    padding: 60px 20px;
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    font-size: 18px;
+}
+
+.complaints-error {
+    color: var(--primary);
+    font-size: 14px;
+}

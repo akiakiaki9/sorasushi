@@ -1,0 +1,142 @@
+.menu-page {
+    padding: 40px 0 60px;
+}
+
+.menu-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.menu-header h1 {
+    font-size: clamp(28px, 5vw, 42px);
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.menu-header p {
+    color: var(--text-muted);
+    font-size: 15px;
+}
+
+/* ============ ЛИПКИЕ КАТЕГОРИИ ============ */
+.menu-categories-sticky {
+    position: sticky;
+    /* Прилипает ровно под хедером */
+    top: var(--header-height);
+    z-index: 90;
+    /* Фон нужен, чтобы под категориями не было видно пролетающих карточек */
+    background: var(--bg-main);
+    /* Небольшой отступ снизу и тень для красоты */
+    padding: 12px 0;
+    margin: 0 -20px 20px -20px;
+    box-shadow: 0 10px 15px -10px rgba(0, 0, 0, 0.05);
+    border-bottom: 1px solid var(--border);
+}
+
+/* На мобилках убираем тень и делаем фон чуть прозрачным с блюром */
+@media (max-width: 768px) {
+    .menu-categories-sticky {
+        margin: 0 -12px 16px -12px;
+        padding: 10px 0;
+        background: color-mix(in srgb, var(--bg-main) 90%, transparent);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+    }
+}
+
+/* Обертка для скролла (внутри липкого блока) */
+.menu-categories-wrapper {
+    padding: 0 20px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+@media (max-width: 768px) {
+    .menu-categories-wrapper {
+        padding: 0 12px;
+    }
+}
+
+.menu-categories-wrapper::-webkit-scrollbar {
+    display: none;
+}
+
+.menu-categories {
+    display: flex;
+    gap: 10px;
+    width: max-content;
+}
+
+.category-btn {
+    padding: 10px 20px;
+    border-radius: 50px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-weight: 600;
+    font-size: 14px;
+    transition: all 0.2s;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+}
+
+.category-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.category-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(227, 6, 19, 0.3);
+}
+
+/* ============ СЕТКА ТОВАРОВ ============ */
+.menu-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+
+    /* ВАЖНО: Отступ для скролла, чтобы заголовок (липкие категории) не перекрывал первую строку карточек */
+    scroll-margin-top: calc(var(--header-height) + 70px);
+}
+
+/* Планшеты */
+@media (max-width: 992px) {
+    .menu-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+    }
+}
+
+/* Мобилки */
+@media (max-width: 768px) {
+    .menu-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        scroll-margin-top: calc(var(--header-height) + 60px);
+        /* Меньше высота липкого блока */
+    }
+
+    .menu-page {
+        padding-top: 24px;
+    }
+
+    .menu-header {
+        margin-bottom: 20px;
+    }
+
+    .category-btn {
+        padding: 8px 16px;
+        font-size: 13px;
+    }
+
+    .menu-page.container {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+}

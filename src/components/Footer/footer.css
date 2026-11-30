@@ -1,0 +1,315 @@
+.footer {
+    background: var(--bg-card);
+    border-top: 1px solid var(--border);
+    padding: 60px 0 20px;
+    margin-top: 80px;
+    position: relative;
+}
+
+/* Тонкая красная полоска сверху */
+.footer::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--primary), transparent);
+    opacity: 0.6;
+}
+
+.footer-grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1.2fr 1fr;
+    gap: 40px;
+    margin-bottom: 40px;
+}
+
+.footer-col {
+    min-width: 0;
+}
+
+/* Логотип */
+.footer-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.footer-logo img {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--primary);
+}
+
+.footer-logo span {
+    font-weight: 800;
+    font-size: 20px;
+    letter-spacing: 1px;
+}
+
+.footer-desc {
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 1.6;
+    max-width: 340px;
+    margin-bottom: 20px;
+}
+
+/* Соц. кнопки */
+.footer-socials {
+    display: flex;
+    gap: 10px;
+}
+
+.social-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    font-size: 18px;
+    color: var(--text-main);
+    background: var(--bg-main);
+    border: 1px solid var(--border);
+    transition: transform .25s, background .25s, color .25s, border-color .25s;
+}
+
+.social-btn:hover {
+    transform: translateY(-3px);
+}
+
+.social-btn.instagram:hover {
+    background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+    color: #fff;
+    border-color: transparent;
+}
+
+.social-btn.telegram:hover {
+    background: #229ED9;
+    color: #fff;
+    border-color: transparent;
+}
+
+.social-btn.yandex:hover {
+    background: #FC3F1D;
+    color: #fff;
+    border-color: transparent;
+}
+
+/* Заголовки */
+.footer-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 18px;
+    position: relative;
+    padding-bottom: 8px;
+}
+
+.footer-title::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 32px;
+    height: 2px;
+    background: var(--primary);
+    border-radius: 2px;
+}
+
+/* Список контактов */
+.footer-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+}
+
+.footer-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.footer-icon {
+    color: var(--primary);
+    font-size: 16px;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+
+/* Кнопки телефона */
+.footer-phones {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.phone-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: var(--bg-main);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    transition: transform .25s, border-color .25s, background .25s, box-shadow .25s;
+}
+
+.phone-btn:hover {
+    transform: translateX(4px);
+    border-color: var(--primary);
+    box-shadow: 0 8px 24px rgba(227, 6, 19, 0.15);
+}
+
+.phone-btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    font-size: 14px;
+    flex-shrink: 0;
+    animation: ring 2.5s ease-in-out infinite;
+}
+
+@keyframes ring {
+
+    0%,
+    70%,
+    100% {
+        transform: rotate(0);
+    }
+
+    75%,
+    85% {
+        transform: rotate(-12deg);
+    }
+
+    80%,
+    90% {
+        transform: rotate(12deg);
+    }
+}
+
+.phone-btn:hover .phone-btn-icon {
+    animation: none;
+    transform: scale(1.05);
+}
+
+.phone-btn-info {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.phone-btn-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-muted);
+}
+
+.phone-btn-number {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+/* Навигация */
+.footer-nav {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 14px;
+}
+
+.footer-nav a {
+    color: var(--text-muted);
+    transition: color .2s, padding-left .2s;
+    display: inline-block;
+}
+
+.footer-nav a:hover {
+    color: var(--primary);
+    padding-left: 4px;
+}
+
+/* Нижняя панель */
+.footer-bottom {
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 13px;
+    color: var(--text-muted);
+    flex-wrap: wrap;
+}
+
+.footer-dev {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.dev-icon {
+    color: var(--primary);
+    font-size: 13px;
+}
+
+.footer-dev a {
+    color: var(--text-main);
+    font-weight: 600;
+    transition: color .2s;
+}
+
+.footer-dev a:hover {
+    color: var(--primary);
+    text-decoration: underline;
+}
+
+/* Адаптив */
+@media (max-width: 992px) {
+    .footer-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 32px;
+    }
+
+    .footer-col:first-child {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 640px) {
+    .footer {
+        padding: 50px 0 20px;
+        margin-top: 60px;
+    }
+
+    .footer-grid {
+        grid-template-columns: 1fr;
+        gap: 32px;
+    }
+
+    .footer-bottom {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .footer-desc {
+        max-width: 100%;
+    }
+}
