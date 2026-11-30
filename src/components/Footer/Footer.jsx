@@ -1,6 +1,4 @@
 'use client';
-
-import { useState, useEffect } from 'react';
 import {
     FaMapMarkerAlt,
     FaClock,
@@ -18,13 +16,6 @@ const phones = [
 ];
 
 export default function Footer({ locale, dict }) {
-    // Инициализируем null, чтобы избежать ошибки гидратации (SSG)
-    const [currentYear, setCurrentYear] = useState(null);
-
-    useEffect(() => {
-        setCurrentYear(new Date().getFullYear());
-    }, []);
-
     return (
         <footer className="footer">
             <div className="container footer-grid">
@@ -110,8 +101,7 @@ export default function Footer({ locale, dict }) {
             </div>
 
             <div className="container footer-bottom">
-                {/* Фолбэк на текущий год, если серверный рендер */}
-                <p>© {currentYear || new Date().getFullYear()} Sora Sushi. Все права защищены.</p>
+                <p>© Sora Sushi. Все права защищены.</p>
                 <p className="footer-dev">
                     <FaCode className="dev-icon" />
                     Разработано в{' '}

@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 
 const CartContext = createContext();
 
@@ -8,23 +8,28 @@ export default function CartProvider({ children }) {
     const [cart, setCart] = useState([]);
     const [isOpen, setIsOpen] = useState(false);
     const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
-    const [mounted, setMounted] = useState(false);
+    const loadedRef = useRef(false);
 
     useEffect(() => {
-        const saved = localStorage.getItem('sora-cart');
-        if (saved) {
-            try {
-                setCart(JSON.parse(saved));
-            } catch (e) { }
-        }
-        setMounted(true);
+        const timer = window.setTimeout(() => {
+            const saved = localStorage.getItem('sora-cart');
+            if (saved) {
+                try {
+                    setCart(JSON.parse(saved));
+                } catch (e) {
+                    localStorage.removeItem('sora-cart');
+                }
+            }
+            loadedRef.current = true;
+        }, 0);
+        return () => window.clearTimeout(timer);
     }, []);
 
     useEffect(() => {
-        if (mounted) {
+        if (loadedRef.current) {
             localStorage.setItem('sora-cart', JSON.stringify(cart));
         }
-    }, [cart, mounted]);
+    }, [cart]);
 
     const addToCart = (item) => {
         setCart((prev) => {

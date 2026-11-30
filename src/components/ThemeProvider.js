@@ -6,13 +6,13 @@ const ThemeContext = createContext();
 
 export default function ThemeProvider({ children }) {
     const [theme, setTheme] = useState('light');
-    const [mounted, setMounted] = useState(false);
-
     useEffect(() => {
-        const savedTheme = localStorage.getItem('sora-theme') || 'light';
-        setTheme(savedTheme);
-        document.documentElement.setAttribute('data-theme', savedTheme);
-        setMounted(true);
+        const timer = window.setTimeout(() => {
+            const savedTheme = localStorage.getItem('sora-theme') || 'light';
+            setTheme(savedTheme);
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        }, 0);
+        return () => window.clearTimeout(timer);
     }, []);
 
     const toggleTheme = () => {

@@ -34,12 +34,6 @@ export default function Header({ locale, dict }) {
 
   const currentLang = locales.find((l) => l.code === locale) || locales[0];
 
-  // Закрываем меню при смене маршрута
-  useEffect(() => {
-    setMobileOpen(false);
-    setLangOpen(false);
-  }, [pathname]);
-
   // Блокируем скролл при открытом мобильном меню
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? 'hidden' : '';

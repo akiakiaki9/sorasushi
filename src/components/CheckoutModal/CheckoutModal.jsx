@@ -18,11 +18,17 @@ export default function CheckoutModal({ locale, dict }) {
     useEffect(() => {
         if (isCheckoutOpen) {
             document.body.style.overflow = 'hidden';
-            setCaptcha({
-                a: Math.floor(Math.random() * 10) + 1,
-                b: Math.floor(Math.random() * 10) + 1,
-                answer: ''
-            });
+            const timer = window.setTimeout(() => {
+                setCaptcha({
+                    a: Math.floor(Math.random() * 10) + 1,
+                    b: Math.floor(Math.random() * 10) + 1,
+                    answer: ''
+                });
+            }, 0);
+            return () => {
+                window.clearTimeout(timer);
+                document.body.style.overflow = '';
+            };
         } else {
             document.body.style.overflow = '';
         }

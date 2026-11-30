@@ -12,11 +12,14 @@ export default function ComplaintForm({ locale, dict }) {
     const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
     useEffect(() => {
-        setCaptcha({
-            a: Math.floor(Math.random() * 10) + 1,
-            b: Math.floor(Math.random() * 10) + 1,
-            answer: ''
-        });
+        const timer = window.setTimeout(() => {
+            setCaptcha({
+                a: Math.floor(Math.random() * 10) + 1,
+                b: Math.floor(Math.random() * 10) + 1,
+                answer: ''
+            });
+        }, 0);
+        return () => window.clearTimeout(timer);
     }, []);
 
     const handleSubmit = async (e) => {
