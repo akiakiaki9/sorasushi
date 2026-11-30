@@ -1,186 +1,359 @@
-import { NextResponse } from 'next/server';
-import { menuData } from '@/data/menu';
+import { CATEGORIES, menuData } from '@/data/menu';
 
-// Простая эмуляция хранения состояния (для продакшена лучше Redis или БД)
-const userStates = {};
+const SITE_MENU_URL = 'https://www.sorasushi.uz/menu';
+const PHONE = '+998 70 165 99 66';
+const MAP_URL = 'https://yandex.uz/maps/-/CXsZQVkX';
+const MENU_CATEGORIES = CATEGORIES.filter((category) => category.id !== 'all');
 
-// Форматируем цену
-const formatPrice = (price) => price.toLocaleString('ru-RU') + ' сум';
-
-// Статичная клавиатура (всегда снизу)
-const mainKeyboard = {
-    keyboard: [
-        [{ text: '🍣 Меню' }],
-        [{ text: '🛒 Корзина' }, { text: '📞 Связаться' }],
-    ],
-    resize_keyboard: true,
-    persistent: true,
+const BUTTONS = {
+    menu: '🍣 Меню',
+    allMenu: '📋 Полное меню',
+    order: '🛒 Заказать на сайте',
+    delivery: '🚚 Доставка',
+    hours: '🕒 Время работы',
+    contacts: '📍 Контакты',
+    info: 'ℹ️ Помощь',
+    home: '🏠 Главное меню',
+    categories: '📂 Категории',
 };
 
-// Отправка сообщения
-async function sendMessage(botToken, chatId, text, replyMarkup = mainKeyboard) {
-    await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+const formatPrice = (price) =>
+    price > 0 ? `${new Intl.NumberFormat('ru-RU').format(price)} сум` : 'Уточняйте цену';
+
+// Форматирование одного блюда
+function formatMenuItem(item) {
+    return `• ${item.name.ru} — ${formatPrice(item.price)}`;
+}
+
+const normalize = (text) => text.trim().toLowerCase().replace(/ё/g, 'е');
+const categoryButton = ({ emoji, name }) => `${emoji} ${name}`;
+
+// Создание клавиатуры
+function replyKeyboard(rows, placeholder = 'Выберите действие') {
+    return {
+        keyboard: rows.map((row) => row.map((text) => ({ text }))),
+        resize_keyboard: true,
+        one_time_keyboard: false,
+        is_persistent: true,
+        input_field_placeholder: placeholder,
+    };
+}
+
+function mainKeyboard() {
+    return replyKeyboard([
+        [BUTTONS.menu, BUTTONS.order],
+        [BUTTONS.delivery, BUTTONS.hours],
+        [BUTTONS.contacts, BUTTONS.info],
+    ]);
+}
+
+function menuKeyboard() {
+    const rows = [];
+    const buttons = MENU_CATEGORIES.map(categoryButton);
+    for (let index = 0; index < buttons.length; index += 2) {
+        rows.push(buttons.slice(index, index + 2));
+    }
+    rows.push([BUTTONS.categories, BUTTONS.allMenu]);
+    rows.push([BUTTONS.order, BUTTONS.home]);
+    rows.push([BUTTONS.info]);
+    return replyKeyboard(rows, 'Выберите категорию');
+}
+
+// Генерация полного меню (разбивка на сообщения)
+function buildFullMenuMessages() {
+    const messages = [];
+    let chunk = [
+        '🍣 Sora Sushi — полное меню',
+        'Выберите категорию кнопкой снизу или закажите на сайте.',
+    ];
+    let length = chunk.join('\n').length;
+
+    for (const category of MENU_CATEGORIES) {
+        const categoryLines = [
+            '',
+            `${category.emoji} ${category.name}`,
+            ...menuData
+                .filter((item) => item.category === category.id)
+                .map(formatMenuItem)
+        ];
+        const categoryLength = categoryLines.join('\n').length + 1;
+        if (chunk.length > 2 && length + categoryLength > 3500) {
+            messages.push(chunk.join('\n'));
+            chunk = ['🍣 Sora Sushi — меню (продолжение)'];
+            length = chunk[0].length;
+        }
+        chunk.push(...categoryLines);
+        length += categoryLength;
+    }
+
+    messages.push(chunk.join('\n'));
+    return messages;
+}
+
+const FULL_MENU_MESSAGES = buildFullMenuMessages();
+
+function categoryMenuText(category) {
+    const items = menuData.filter((item) => item.category === category.id);
+    return [
+        `${category.emoji} ${category.name}`,
+        `${items.length} блюд`,
+        '',
+        ...items.map(formatMenuItem),
+    ].join('\n');
+}
+
+// Тексты
+function orderText() {
+    return [
+        '🛒 Заказ оформляется на сайте.',
+        '',
+        'Выберите блюда, заполните контактные данные — заказ придёт администратору на подтверждение.',
+        `Нажмите кнопку ниже, чтобы перейти к меню. Если нужна помощь, позвоните: ${PHONE}`,
+    ].join('\n');
+}
+
+function deliveryText() {
+    return [
+        '🚚 Доставка по Бухаре.',
+        'Работаем ежедневно с 10:00 до 23:00.',
+        'Оформить заказ можно на сайте — нажмите кнопку ниже.',
+        `Стоимость и доступность доставки уточняются при оформлении или по телефону ${PHONE}.`,
+    ].join('\n');
+}
+
+function hoursText() {
+    return [
+        '🕒 Работаем ежедневно, без выходных.',
+        'Время работы: 10:00–23:00.',
+        `Телефон: ${PHONE}`,
+    ].join('\n');
+}
+
+function contactsText() {
+    return [
+        '📍 Sora Sushi Bukhara',
+        'Адрес: ул. Пиридастгир, 308.',
+        `Телефон: ${PHONE}`,
+        'Карта и социальные сети доступны по кнопкам ниже.',
+    ].join('\n');
+}
+
+function helpText() {
+    return [
+        'ℹ️ Я автоответчик Sora Sushi.',
+        'Кнопками снизу можно открыть меню, узнать о доставке, графике и контактах.',
+        'Заказ оформляется на сайте — нажмите кнопку ниже.',
+        `Для срочных вопросов звоните: ${PHONE}`,
+    ].join('\n');
+}
+
+// Inline кнопки
+function inlineUrlKeyboard(buttons) {
+    return {
+        inline_keyboard: buttons.map(({ text, url }) => [{ text, url }]),
+    };
+}
+
+async function sendUrlButtons(token, chatId, buttons, prompt = 'Откройте нужную страницу:') {
+    return sendMessage(token, chatId, prompt, inlineUrlKeyboard(buttons));
+}
+
+const ORDER_BUTTON = { text: '🍣 Перейти на сайт', url: SITE_MENU_URL };
+const CONTACT_BUTTONS = [
+    { text: '🗺 Открыть карту', url: MAP_URL },
+    { text: '📸 Instagram', url: 'https://www.instagram.com/sorasushi_bukhara' },
+    { text: '✈️ Telegram', url: 'https://t.me/sorasushi_bukhara' },
+];
+
+// API методы Telegram
+async function callTelegram(token, method, payload) {
+    const response = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            chat_id: chatId,
-            text,
-            parse_mode: 'HTML',
-            reply_markup: replyMarkup,
-        }),
+        body: JSON.stringify(payload),
+    });
+    const result = await response.json();
+    if (!response.ok || !result.ok) {
+        throw new Error(`Telegram ${method} failed: ${result.description || response.status}`);
+    }
+    return result.result;
+}
+
+async function sendMessage(token, chatId, text, replyMarkup = mainKeyboard()) {
+    return callTelegram(token, 'sendMessage', {
+        chat_id: chatId,
+        text,
+        ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
+        disable_web_page_preview: true,
     });
 }
 
-// Генерация клавиатуры с категориями
-function getCategoriesKeyboard() {
-    const categories = [...new Set(menuData.map((item) => item.category))];
+async function sendFullMenu(token, chatId) {
+    for (let index = 0; index < FULL_MENU_MESSAGES.length; index += 1) {
+        await sendMessage(token, chatId, FULL_MENU_MESSAGES[index], menuKeyboard());
+        if (index < FULL_MENU_MESSAGES.length - 1) {
+            await new Promise((resolve) => setTimeout(resolve, 1100));
+        }
+    }
+    await sendUrlButtons(token, chatId, [ORDER_BUTTON], 'Чтобы оформить заказ, откройте меню:');
+}
 
-    // Словарь названий категорий
-    const catNames = {
-        rolls: '🍣 Роллы',
-        sets: '🍱 Сеты',
-        drinks: '🥤 Напитки',
-        soups: '🍜 Супы',
-    };
+async function answerCallback(token, callback, text, showAlert = false) {
+    return callTelegram(token, 'answerCallbackQuery', {
+        callback_query_id: callback.id,
+        ...(text ? { text, show_alert: showAlert } : {}),
+    });
+}
 
-    const inlineKeyboard = categories.map((cat) => [
-        { text: catNames[cat] || cat, callback_data: `cat_${cat}` }
-    ]);
+function findCategory(text) {
+    const normalizedText = normalize(text);
+    const exactMatch = MENU_CATEGORIES.find(
+        (category) => normalizedText === normalize(categoryButton(category))
+    );
+    if (exactMatch) return exactMatch;
 
-    // Добавляем кнопку "Назад"
-    inlineKeyboard.push([{ text: '⬅️ Назад', callback_data: 'main_menu' }]);
+    return [...MENU_CATEGORIES]
+        .sort((left, right) => right.name.length - left.name.length)
+        .find((category) => normalizedText.includes(normalize(category.name)));
+}
 
-    return { inline_keyboard: inlineKeyboard };
+// Обработка сообщений (включая автоответчик)
+async function handleMessage(token, message) {
+    if (!message?.chat || message.chat.type !== 'private') return;
+
+    const chatId = message.chat.id;
+    const text = typeof message.text === 'string' ? message.text.trim() : '';
+    const command = text.split(/\s+/)[0].split('@')[0].toLowerCase();
+
+    // /start
+    if (command === '/start') {
+        await sendMessage(
+            token,
+            chatId,
+            [
+                '🍣 Добро пожаловать в Sora Sushi!',
+                'Здесь можно посмотреть меню и узнать информацию о доставке.',
+                'Заказ оформляется на сайте — кнопка для перехода ниже.',
+            ].join('\n\n')
+        );
+        await sendUrlButtons(token, chatId, [ORDER_BUTTON], 'Откройте меню и оформите заказ:');
+        return;
+    }
+
+    // /menu или кнопки меню
+    if (command === '/menu' || text === BUTTONS.menu || text === BUTTONS.allMenu) {
+        await sendFullMenu(token, chatId);
+        return;
+    }
+
+    if (text === BUTTONS.home) {
+        await sendMessage(token, chatId, 'Выберите действие кнопками снизу.');
+        return;
+    }
+
+    if (text === BUTTONS.order) {
+        await sendMessage(token, chatId, orderText());
+        await sendUrlButtons(token, chatId, [ORDER_BUTTON], 'Откройте меню и оформите заказ:');
+        return;
+    }
+
+    if (text === BUTTONS.delivery) {
+        await sendMessage(token, chatId, deliveryText());
+        await sendUrlButtons(token, chatId, [ORDER_BUTTON], 'Откройте меню для оформления заказа:');
+        return;
+    }
+
+    if (text === BUTTONS.hours) {
+        await sendMessage(token, chatId, hoursText());
+        return;
+    }
+
+    if (text === BUTTONS.contacts) {
+        await sendMessage(token, chatId, contactsText());
+        await sendUrlButtons(token, chatId, CONTACT_BUTTONS, 'Наши ссылки:');
+        return;
+    }
+
+    if (text === BUTTONS.info || command === '/help') {
+        await sendMessage(token, chatId, helpText());
+        await sendUrlButtons(token, chatId, [ORDER_BUTTON], 'Откройте меню и оформите заказ:');
+        return;
+    }
+
+    if (text === BUTTONS.categories) {
+        await sendMessage(
+            token,
+            chatId,
+            'Выберите категорию на клавиатуре снизу. Чтобы увидеть всё меню, нажмите «Полное меню».',
+            menuKeyboard()
+        );
+        return;
+    }
+
+    // Поиск категории по тексту
+    const category = findCategory(text);
+    if (category) {
+        await sendMessage(token, chatId, categoryMenuText(category), menuKeyboard());
+        await sendUrlButtons(token, chatId, [ORDER_BUTTON], 'Чтобы оформить заказ, откройте меню:');
+        return;
+    }
+
+    // Умный автоответчик по ключевым словам
+    const normalizedText = normalize(text);
+    if (/(заказ|заказать|оформ|купить)/.test(normalizedText)) {
+        await sendMessage(token, chatId, orderText());
+        await sendUrlButtons(token, chatId, [ORDER_BUTTON], 'Откройте меню и оформите заказ:');
+        return;
+    }
+    if (/(достав|курьер)/.test(normalizedText)) {
+        await sendMessage(token, chatId, deliveryText());
+        await sendUrlButtons(token, chatId, [ORDER_BUTTON], 'Откройте меню для оформления заказа:');
+        return;
+    }
+    if (/(график|время|открыт|работа|выходн)/.test(normalizedText)) {
+        await sendMessage(token, chatId, hoursText());
+        return;
+    }
+    if (/(контакт|адрес|телефон|позвон|карта)/.test(normalizedText)) {
+        await sendMessage(token, chatId, contactsText());
+        await sendUrlButtons(token, chatId, CONTACT_BUTTONS, 'Наши ссылки:');
+        return;
+    }
+    if (/(меню|каталог|список)/.test(normalizedText)) {
+        await sendFullMenu(token, chatId);
+        return;
+    }
+
+    // АВТООТВЕТЧИК (если бот не понял)
+    await sendMessage(
+        token,
+        chatId,
+        '🤖 Извините, я не понял ваш запрос.\n\nПожалуйста, воспользуйтесь кнопками ниже или позвоните нам: ' + PHONE,
+        mainKeyboard()
+    );
 }
 
 export async function POST(request) {
+    const token = process.env.TELEGRAM_BOT_TOKEN;
+    const webhookSecret = process.env.TELEGRAM_WEBHOOK_SECRET;
+
+    if (!token || !webhookSecret) {
+        console.error('Telegram webhook configuration is incomplete');
+        return Response.json({ error: 'Telegram webhook is not configured' }, { status: 500 });
+    }
+
+    if (request.headers.get('x-telegram-bot-api-secret-token') !== webhookSecret) {
+        return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     try {
-        const botToken = process.env.TELEGRAM_BOT_TOKEN;
-        const secret = process.env.TELEGRAM_WEBHOOK_SECRET;
-
-        // Проверка секретного токена (чтобы кто-то другой не мог слать запросы)
-        if (request.headers.get('x-telegram-bot-api-secret-token') !== secret) {
-            return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+        const update = await request.json();
+        if (update.message) {
+            await handleMessage(token, update.message);
         }
-
-        const body = await request.json();
-        const message = body.message;
-        const callbackQuery = body.callback_query;
-
-        // Обработка обычных сообщений
-        if (message && message.text) {
-            const chatId = message.chat.id;
-            const text = message.text.trim();
-            const firstName = message.from.first_name || 'друг';
-
-            // Команда /start или кнопка "Старт"
-            if (text === '/start' || text === 'start') {
-                const welcomeText = `Привет, ${firstName}! 👋\n\nДобро пожаловать в <b>Sora Sushi</b> 🍣\n\nЗдесь вы можете:\n— Посмотреть наше меню 📖\n— Сделать заказ через сайт 🛒\n— Связаться с нами для уточнений 📞\n\nИспользуйте кнопки ниже для навигации.`;
-
-                await sendMessage(botToken, chatId, welcomeText, mainKeyboard);
-                return NextResponse.json({ ok: true });
-            }
-
-            // Кнопка "Меню"
-            if (text === '🍣 Меню') {
-                await sendMessage(
-                    botToken,
-                    chatId,
-                    'Выберите категорию блюд 👇',
-                    getCategoriesKeyboard()
-                );
-                return NextResponse.json({ ok: true });
-            }
-
-            // Кнопка "Корзина"
-            if (text === '🛒 Корзина') {
-                await sendMessage(
-                    botToken,
-                    chatId,
-                    '🛒 Ваша корзина пуста.\n\nЧтобы сделать заказ, перейдите на наш сайт и добавьте блюда в корзину. Ссылка: <a href="https://sorasushi.uz">sorasushi.uz</a>',
-                    mainKeyboard
-                );
-                return NextResponse.json({ ok: true });
-            }
-
-            // Кнопка "Связаться"
-            if (text === '📞 Связаться') {
-                const contactText = `📞 <b>Наши контакты:</b>\n\n+998 70 165 99 66\n+998 70 165 99 11\n\n📍 ул. Пиридастгир, 308\n🕒 Ежедневно 10:00 – 23:00\n\nInstagram: <a href="https://www.instagram.com/sorasushi_bukhara">@sorasushi_bukhara</a>`;
-
-                await sendMessage(botToken, chatId, contactText, mainKeyboard);
-                return NextResponse.json({ ok: true });
-            }
-
-            // АВТООТВЕТЧИК (на все остальные сообщения)
-            await sendMessage(
-                botToken,
-                chatId,
-                `🤖 Я всего лишь бот и не умею разговаривать 😅\n\nПожалуйста, используйте кнопки ниже для навигации, или свяжитесь с нами по телефону:\n📞 +998 70 165 99 66`,
-                mainKeyboard
-            );
-            return NextResponse.json({ ok: true });
-        }
-
-        // Обработка нажатий на inline-кнопки (категории)
-        if (callbackQuery) {
-            const chatId = callbackQuery.message.chat.id;
-            const data = callbackQuery.data;
-            const messageId = callbackQuery.message.message_id;
-
-            // Нажатие "Назад"
-            if (data === 'main_menu') {
-                await sendMessage(botToken, chatId, 'Выберите категорию блюд 👇', getCategoriesKeyboard());
-                // Удаляем старое сообщение с кнопками (чтобы не засорять)
-                await fetch(`https://api.telegram.org/bot${botToken}/deleteMessage`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ chat_id: chatId, message_id: messageId }),
-                });
-                return NextResponse.json({ ok: true });
-            }
-
-            // Нажатие на категорию
-            if (data.startsWith('cat_')) {
-                const categoryId = data.replace('cat_', '');
-                const items = menuData.filter((item) => item.category === categoryId);
-
-                if (items.length === 0) {
-                    await sendMessage(botToken, chatId, 'В этой категории пока нет блюд 😔', mainKeyboard);
-                    return NextResponse.json({ ok: true });
-                }
-
-                let responseText = `🍽 <b>Меню категории:</b>\n\n`;
-                items.forEach((item) => {
-                    responseText += `🍣 <b>${item.name.ru}</b>\n`;
-                    responseText += `📝 ${item.desc.ru}\n`;
-                    responseText += `💰 <i>${formatPrice(item.price)}</i>\n\n`;
-                });
-
-                responseText += `👉 Для заказа переходите на наш сайт: <a href="https://sorasushi.uz">sorasushi.uz</a>`;
-
-                await sendMessage(botToken, chatId, responseText, mainKeyboard);
-
-                // Удаляем предыдущее сообщение с категориями
-                await fetch(`https://api.telegram.org/bot${botToken}/deleteMessage`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ chat_id: chatId, message_id: messageId }),
-                });
-            }
-
-            // Ответ на callback (чтобы убрать "часики" у кнопки)
-            await fetch(`https://api.telegram.org/bot${botToken}/answerCallbackQuery`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ callback_query_id: callbackQuery.id }),
-            });
-
-            return NextResponse.json({ ok: true });
-        }
-
-        return NextResponse.json({ ok: true });
+        return Response.json({ ok: true });
     } catch (error) {
         console.error('Telegram webhook error:', error);
-        return NextResponse.json({ error: 'Internal error' }, { status: 500 });
+        return Response.json({ error: 'Telegram update failed' }, { status: 500 });
     }
 }
