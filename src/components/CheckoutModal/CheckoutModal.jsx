@@ -18,7 +18,6 @@ export default function CheckoutModal({ locale, dict }) {
     useEffect(() => {
         if (isCheckoutOpen) {
             document.body.style.overflow = 'hidden';
-            // Генерируем капчу при открытии
             setCaptcha({
                 a: Math.floor(Math.random() * 10) + 1,
                 b: Math.floor(Math.random() * 10) + 1,

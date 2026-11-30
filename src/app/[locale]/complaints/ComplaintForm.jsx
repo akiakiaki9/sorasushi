@@ -6,14 +6,18 @@ import './complaints.css';
 
 export default function ComplaintForm({ locale, dict }) {
     const [form, setForm] = useState({ name: '', phone: '', message: '' });
-    const [captcha, setCaptcha] = useState({
-        a: Math.floor(Math.random() * 10) + 1,
-        b: Math.floor(Math.random() * 10) + 1,
-        answer: ''
-    });
+    const [captcha, setCaptcha] = useState({ a: 1, b: 1, answer: '' });
     const [status, setStatus] = useState('idle');
 
     const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+
+    useEffect(() => {
+        setCaptcha({
+            a: Math.floor(Math.random() * 10) + 1,
+            b: Math.floor(Math.random() * 10) + 1,
+            answer: ''
+        });
+    }, []);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
