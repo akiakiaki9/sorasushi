@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { FaUser, FaPhoneAlt, FaRegCommentDots, FaCheckCircle } from 'react-icons/fa';
 import './complaints.css';
 
