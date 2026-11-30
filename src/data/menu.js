@@ -1,3 +1,11 @@
+export const CATEGORIES = [
+    { id: 'all', name: 'Все', emoji: '🍣' },
+    { id: 'rolls', name: 'Роллы', emoji: '🍣' },
+    { id: 'sets', name: 'Сеты', emoji: '🍱' },
+    { id: 'drinks', name: 'Напитки', emoji: '🥤' },
+    { id: 'soups', name: 'Супы', emoji: '🍜' },
+];
+
 export const menuData = [
     {
         id: 1,
