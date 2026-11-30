@@ -86,7 +86,6 @@ export default function Header({ locale, dict }) {
   const navLinks = [
     { href: `/${locale}`, label: dict.nav.home },
     { href: `/${locale}/menu`, label: dict.nav.menu },
-    { href: `/${locale}/delivery`, label: dict.nav.delivery },
     { href: `/${locale}/complaints`, label: dict.nav.complaints },
     { href: `/${locale}/contacts`, label: dict.nav.contacts },
   ];

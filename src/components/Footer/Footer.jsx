@@ -1,4 +1,6 @@
 'use client';
+
+import { useState, useEffect } from 'react';
 import {
     FaMapMarkerAlt,
     FaClock,
@@ -8,8 +10,7 @@ import {
     FaCode,
 } from 'react-icons/fa';
 import './footer.css';
-import { FaYandex } from "react-icons/fa";
-import { useState, useEffect } from 'react';
+import { FaYandex } from "react-icons/fa6";
 
 const phones = [
     { display: '+998 70 165 99 66', tel: '+998701659966' },
@@ -17,11 +18,13 @@ const phones = [
 ];
 
 export default function Footer({ locale, dict }) {
-    const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
+    // Инициализируем null, чтобы избежать ошибки гидратации (SSG)
+    const [currentYear, setCurrentYear] = useState(null);
 
     useEffect(() => {
         setCurrentYear(new Date().getFullYear());
     }, []);
+
     return (
         <footer className="footer">
             <div className="container footer-grid">
@@ -107,7 +110,8 @@ export default function Footer({ locale, dict }) {
             </div>
 
             <div className="container footer-bottom">
-                <p>© {currentYear} Sora Sushi. Все права защищены.</p>
+                {/* Фолбэк на текущий год, если серверный рендер */}
+                <p>© {currentYear || new Date().getFullYear()} Sora Sushi. Все права защищены.</p>
                 <p className="footer-dev">
                     <FaCode className="dev-icon" />
                     Разработано в{' '}

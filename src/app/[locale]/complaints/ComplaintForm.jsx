@@ -1,11 +1,17 @@
 'use client';
 
 import { useState } from 'react';
+import { FaUser, FaPhoneAlt, FaRegCommentDots, FaCheckCircle } from 'react-icons/fa';
+import './complaints.css';
 
 export default function ComplaintForm({ locale, dict }) {
     const [form, setForm] = useState({ name: '', phone: '', message: '' });
-    const [captcha, setCaptcha] = useState({ a: Math.floor(Math.random() * 10) + 1, b: Math.floor(Math.random() * 10) + 1, answer: '' });
-    const [status, setStatus] = useState('idle'); // idle | loading | success | error
+    const [captcha, setCaptcha] = useState({
+        a: Math.floor(Math.random() * 10) + 1,
+        b: Math.floor(Math.random() * 10) + 1,
+        answer: ''
+    });
+    const [status, setStatus] = useState('idle');
 
     const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -37,8 +43,12 @@ export default function ComplaintForm({ locale, dict }) {
     if (status === 'success') {
         return (
             <div className="complaints-success">
-                <p>✅ {dict.complaints.success}</p>
-                <button onClick={() => setStatus('idle')} className="btn btn-outline" style={{ marginTop: '20px' }}>
+                <div className="success-icon-wrapper">
+                    <FaCheckCircle />
+                </div>
+                <h2>Отправлено!</h2>
+                <p>{dict.complaints.success}</p>
+                <button onClick={() => setStatus('idle')} className="btn btn-primary" style={{ marginTop: '24px' }}>
                     Отправить ещё
                 </button>
             </div>
@@ -47,25 +57,59 @@ export default function ComplaintForm({ locale, dict }) {
 
     return (
         <form className="complaints-form" onSubmit={handleSubmit}>
-            <input name="name" placeholder={dict.complaints.name} value={form.name} onChange={handleChange} required />
-            <input name="phone" type="tel" placeholder={dict.complaints.phone} value={form.phone} onChange={handleChange} required />
-            <textarea name="message" placeholder={dict.complaints.message} value={form.message} onChange={handleChange} rows={5} required />
-
-            <div className="captcha">
-                <span>{captcha.a} + {captcha.b} =</span>
+            <div className="form-group">
+                <label><FaUser /> {dict.complaints.name}</label>
                 <input
-                    type="number"
-                    value={captcha.answer}
-                    onChange={(e) => setCaptcha({ ...captcha, answer: e.target.value })}
+                    name="name"
+                    placeholder="Иван Иванов"
+                    value={form.name}
+                    onChange={handleChange}
                     required
-                    placeholder="?"
                 />
+            </div>
+
+            <div className="form-group">
+                <label><FaPhoneAlt /> {dict.complaints.phone}</label>
+                <input
+                    name="phone"
+                    type="tel"
+                    placeholder="+998 90 123 45 67"
+                    value={form.phone}
+                    onChange={handleChange}
+                    required
+                />
+            </div>
+
+            <div className="form-group">
+                <label><FaRegCommentDots /> {dict.complaints.message}</label>
+                <textarea
+                    name="message"
+                    placeholder="Опишите вашу ситуацию..."
+                    value={form.message}
+                    onChange={handleChange}
+                    rows={5}
+                    required
+                />
+            </div>
+
+            <div className="captcha-wrapper">
+                <span className="captcha-label">Проверка на робота</span>
+                <div className="captcha-box">
+                    <span className="captcha-question">{captcha.a} + {captcha.b} =</span>
+                    <input
+                        type="number"
+                        value={captcha.answer}
+                        onChange={(e) => setCaptcha({ ...captcha, answer: e.target.value })}
+                        required
+                        placeholder="?"
+                    />
+                </div>
             </div>
 
             {status === 'error' && <p className="complaints-error">{dict.cart.error}</p>}
 
-            <button type="submit" className="btn btn-primary" disabled={status === 'loading'}>
-                {status === 'loading' ? '...' : dict.complaints.submit}
+            <button type="submit" className="btn btn-primary submit-btn" disabled={status === 'loading'}>
+                {status === 'loading' ? 'Отправка...' : dict.complaints.submit}
             </button>
         </form>
     );
