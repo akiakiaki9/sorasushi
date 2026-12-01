@@ -19,6 +19,22 @@ const CATEGORY_ICONS = {
     drinks: MdLocalDrink,
 };
 
+const formatDishCount = (count, locale) => {
+    if (locale === 'ru') {
+        const lastDigit = count % 10;
+        const lastTwoDigits = count % 100;
+        const noun = lastDigit === 1 && lastTwoDigits !== 11
+            ? 'блюдо'
+            : lastDigit >= 2 && lastDigit <= 4 && (lastTwoDigits < 12 || lastTwoDigits > 14)
+                ? 'блюда'
+                : 'блюд';
+        return `${count} ${noun}`;
+    }
+
+    if (locale === 'uz') return `${count} taom`;
+    return `${count} ${count === 1 ? 'dish' : 'dishes'}`;
+};
+
 const features = [
     { Icon: FaTruck, title: 'Быстрая доставка', text: 'Привезем ваш заказ по Бухаре в течение 60 минут.' },
     { Icon: FaLeaf, title: 'Свежие ингредиенты', text: 'Готовим только из свежайших продуктов каждый день.' },
@@ -103,10 +119,12 @@ export default async function HomePage({ params }) {
                     <div className="cat-grid">
                         {homeCategories.map((cat) => {
                             const Icon = CATEGORY_ICONS[cat.id] || GiSushis;
+                            const dishCount = menuData.filter((item) => item.category === cat.id).length;
                             return (
                                 <Link key={cat.id} href={`/${locale}/menu?category=${cat.id}`} className="cat-tile">
                                     <span className="cat-icon"><Icon /></span>
                                     <span className="cat-label">{cat.name[locale] || cat.name.ru}</span>
+                                    <span className="cat-count">{formatDishCount(dishCount, locale)}</span>
                                     <span className="cat-arrow">→</span>
                                 </Link>
                             );

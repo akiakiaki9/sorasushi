@@ -284,6 +284,18 @@
     color: var(--text-main);
 }
 
+.cat-count {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 10px;
+    border: 1px solid rgba(227, 6, 19, .16);
+    border-radius: 999px;
+    background: rgba(227, 6, 19, .07);
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+}
+
 .cat-arrow {
     margin-top: auto;
     color: var(--primary);
