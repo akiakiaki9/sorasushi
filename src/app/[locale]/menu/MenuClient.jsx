@@ -1,17 +1,9 @@
 'use client';
 
 import { useState, useRef } from 'react';
-import { menuData } from '@/data/menu';
+import { menuData, CATEGORIES } from '@/data/menu';
 import ProductCard from '@/components/ProductCard/ProductCard';
 import './menu.css';
-
-const categories = [
-    { id: 'all', label: { ru: 'Все', uz: 'Barchasi', en: 'All' } },
-    { id: 'rolls', label: { ru: 'Роллы', uz: 'Rollar', en: 'Rolls' } },
-    { id: 'sets', label: { ru: 'Сеты', uz: "To'plamlar", en: 'Sets' } },
-    { id: 'drinks', label: { ru: 'Напитки', uz: 'Ichimliklar', en: 'Drinks' } },
-    { id: 'soups', label: { ru: 'Супы', uz: "Sho'rvalar", en: 'Soups' } },
-];
 
 export default function MenuClient({ locale, dict, initialCategory = 'all' }) {
     const [activeCategory, setActiveCategory] = useState(initialCategory);
@@ -24,7 +16,6 @@ export default function MenuClient({ locale, dict, initialCategory = 'all' }) {
     const handleCategoryClick = (id) => {
         setActiveCategory(id);
 
-        // Небольшая задержка, чтобы React успел обновить список товаров
         setTimeout(() => {
             if (productsRef.current) {
                 productsRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -43,20 +34,20 @@ export default function MenuClient({ locale, dict, initialCategory = 'all' }) {
             <div className="menu-categories-sticky">
                 <div className="menu-categories-wrapper">
                     <div className="menu-categories">
-                        {categories.map(cat => (
+                        {CATEGORIES.map(cat => (
                             <button
                                 key={cat.id}
                                 onClick={() => handleCategoryClick(cat.id)}
                                 className={`category-btn ${activeCategory === cat.id ? 'active' : ''}`}
                             >
-                                {cat.label[locale] || cat.label.ru}
+                                {cat.emoji} {cat.name[locale] || cat.name.ru}
                             </button>
                         ))}
                     </div>
                 </div>
             </div>
 
-            {/* Сетка товаров с ref для скролла */}
+            {/* Сетка товаров */}
             <div className="menu-grid" ref={productsRef}>
                 {filtered.map(product => (
                     <ProductCard key={product.id} product={product} locale={locale} />

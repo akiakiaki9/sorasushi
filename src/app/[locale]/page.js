@@ -1,22 +1,26 @@
 import Link from 'next/link';
 import { getDictionary } from '@/lib/dictionaries';
-import { menuData } from '@/data/menu';
+import { menuData, CATEGORIES } from '@/data/menu';
 import ProductCard from '@/components/ProductCard/ProductCard';
 import { FaTruck, FaLeaf, FaAward, FaPhoneAlt } from 'react-icons/fa';
-import { GiSushis, GiChopsticks, GiNoodles } from 'react-icons/gi';
-import { MdLocalDrink } from 'react-icons/md';
+import { GiSushis, GiChopsticks, GiNoodles, GiFrenchFries } from 'react-icons/gi';
+import { MdLocalDrink, MdOutlineRiceBowl } from 'react-icons/md';
+import { TbSalad } from 'react-icons/tb';
 import './page.css';
 
-// Категории с нормальными иконками
-const homeCategories = [
-    { id: 'rolls', label: { ru: 'Роллы', uz: 'Rollar', en: 'Rolls' }, Icon: GiSushis },
-    { id: 'sets', label: { ru: 'Сеты', uz: "To'plamlar", en: 'Sets' }, Icon: GiChopsticks },
-    { id: 'drinks', label: { ru: 'Напитки', uz: 'Ichimliklar', en: 'Drinks' }, Icon: MdLocalDrink },
-    { id: 'soups', label: { ru: 'Супы', uz: "Sho'rvalar", en: 'Soups' }, Icon: GiNoodles },
-];
+// Маппинг ID категории → иконка
+const CATEGORY_ICONS = {
+    rolls: GiSushis,
+    sets: GiChopsticks,
+    snacks: GiFrenchFries,
+    soups: GiNoodles,
+    wok: MdOutlineRiceBowl,
+    salads: TbSalad,
+    drinks: MdLocalDrink,
+};
 
 const features = [
-    { Icon: FaTruck, title: 'Быстрая доставка', text: 'Привезем ваш заказ по Бухаре очень быстро!.' },
+    { Icon: FaTruck, title: 'Быстрая доставка', text: 'Привезем ваш заказ по Бухаре в течение 60 минут.' },
     { Icon: FaLeaf, title: 'Свежие ингредиенты', text: 'Готовим только из свежайших продуктов каждый день.' },
     { Icon: FaAward, title: 'Высокое качество', text: 'Наши повара — профессионалы своего дела.' },
 ];
@@ -26,14 +30,14 @@ export default async function HomePage({ params }) {
     const dict = getDictionary(locale);
     const bestSellers = menuData.slice(0, 4);
 
+    // Убираем "all" из домашних категорий
+    const homeCategories = CATEGORIES.filter(cat => cat.id !== 'all');
+
     return (
         <div className="home">
             {/* ================= HERO ================= */}
             <section className="hero">
-                <div
-                    className="hero-bg"
-                    style={{ backgroundImage: "url('/images/hero-bg.png')" }}
-                />
+                <div className="hero-bg" style={{ backgroundImage: "url('/images/hero-bg.png')" }} />
                 <div className="hero-overlay" />
                 <div className="container hero-inner">
                     <div className="hero-content">
@@ -64,9 +68,7 @@ export default async function HomePage({ params }) {
                 <div className="container grid-3">
                     {features.map(({ Icon, title, text }) => (
                         <div className="feature-card" key={title}>
-                            <span className="feature-icon">
-                                <Icon />
-                            </span>
+                            <span className="feature-icon"><Icon /></span>
                             <div className="feature-text">
                                 <h3>{title}</h3>
                                 <p>{text}</p>
@@ -81,9 +83,7 @@ export default async function HomePage({ params }) {
                 <div className="container">
                     <div className="section-header">
                         <h2>Хиты продаж</h2>
-                        <Link href={`/${locale}/menu`} className="view-all">
-                            Смотреть все →
-                        </Link>
+                        <Link href={`/${locale}/menu`} className="view-all">Смотреть все →</Link>
                     </div>
                     <div className="grid-4">
                         {bestSellers.map((product) => (
@@ -98,18 +98,19 @@ export default async function HomePage({ params }) {
                 <div className="container">
                     <div className="section-header">
                         <h2>Выберите категорию</h2>
-                        <Link href={`/${locale}/menu`} className="view-all">
-                            Всё меню →
-                        </Link>
+                        <Link href={`/${locale}/menu`} className="view-all">Всё меню →</Link>
                     </div>
                     <div className="cat-grid">
-                        {homeCategories.map(({ id, label, Icon }) => (
-                            <Link key={id} href={`/${locale}/menu?category=${id}`} className="cat-tile">
-                                <span className="cat-icon"><Icon /></span>
-                                <span className="cat-label">{label[locale] || label.ru}</span>
-                                <span className="cat-arrow">→</span>
-                            </Link>
-                        ))}
+                        {homeCategories.map((cat) => {
+                            const Icon = CATEGORY_ICONS[cat.id] || GiSushis;
+                            return (
+                                <Link key={cat.id} href={`/${locale}/menu?category=${cat.id}`} className="cat-tile">
+                                    <span className="cat-icon"><Icon /></span>
+                                    <span className="cat-label">{cat.name[locale] || cat.name.ru}</span>
+                                    <span className="cat-arrow">→</span>
+                                </Link>
+                            );
+                        })}
                     </div>
                 </div>
             </section>
@@ -125,9 +126,7 @@ export default async function HomePage({ params }) {
                             <p><strong>Часы работы:</strong> {dict.contacts.hours}</p>
                             <p><strong>Адрес:</strong> {dict.contacts.address}</p>
                         </div>
-                        <Link href={`/${locale}/contacts`} className="btn btn-primary">
-                            Все контакты
-                        </Link>
+                        <Link href={`/${locale}/contacts`} className="btn btn-primary">Все контакты</Link>
                     </div>
                     <div className="about-map">
                         <iframe

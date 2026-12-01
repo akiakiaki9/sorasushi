@@ -29,21 +29,25 @@ export default function CartDrawer({ locale, dict }) {
                 ) : (
                     <>
                         <div className="cart-items">
-                            {cart.map((item) => (
-                                <div key={item.id} className="cart-item">
-                                    <img src={item.image} alt={item.name[locale] || item.name.ru} />
-                                    <div className="cart-item-info">
-                                        <span className="cart-item-name">{item.name[locale] || item.name.ru}</span>
-                                        <span className="cart-item-price">{item.price.toLocaleString()} сум</span>
+                            {cart.map((item) => {
+                                // Проверка картинки и в корзине
+                                const imageSrc = item.image || '/images/placeholder.png';
+                                return (
+                                    <div key={item.id} className="cart-item">
+                                        <img src={imageSrc} alt={item.name[locale] || item.name.ru} />
+                                        <div className="cart-item-info">
+                                            <span className="cart-item-name">{item.name[locale] || item.name.ru}</span>
+                                            <span className="cart-item-price">{item.price.toLocaleString()} сум</span>
+                                        </div>
+                                        <div className="cart-item-qty">
+                                            <button onClick={() => updateQty(item.id, item.qty - 1)}>−</button>
+                                            <span>{item.qty}</span>
+                                            <button onClick={() => updateQty(item.id, item.qty + 1)}>+</button>
+                                        </div>
+                                        <button onClick={() => removeFromCart(item.id)} className="cart-item-del">✕</button>
                                     </div>
-                                    <div className="cart-item-qty">
-                                        <button onClick={() => updateQty(item.id, item.qty - 1)}>−</button>
-                                        <span>{item.qty}</span>
-                                        <button onClick={() => updateQty(item.id, item.qty + 1)}>+</button>
-                                    </div>
-                                    <button onClick={() => removeFromCart(item.id)} className="cart-item-del">✕</button>
-                                </div>
-                            ))}
+                                );
+                            })}
                         </div>
 
                         <div className="cart-footer">

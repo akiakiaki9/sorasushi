@@ -32,15 +32,12 @@
 .hero-overlay {
     position: absolute;
     inset: 0;
-    background:
-        linear-gradient(120deg, rgba(17, 17, 17, 0.85) 0%, rgba(17, 17, 17, 0.55) 55%, rgba(227, 6, 19, 0.45) 100%);
+    background: linear-gradient(120deg, rgba(17, 17, 17, 0.85) 0%, rgba(17, 17, 17, 0.55) 55%, rgba(227, 6, 19, 0.45) 100%);
     z-index: -1;
 }
 
-/* В светлой теме чуть мягче */
 [data-theme="light"] .hero-overlay {
-    background:
-        linear-gradient(120deg, rgba(17, 17, 17, 0.78) 0%, rgba(17, 17, 17, 0.45) 55%, rgba(227, 6, 19, 0.35) 100%);
+    background: linear-gradient(120deg, rgba(17, 17, 17, 0.78) 0%, rgba(17, 17, 17, 0.45) 55%, rgba(227, 6, 19, 0.35) 100%);
 }
 
 .hero-inner {
@@ -195,9 +192,7 @@
 /* ============ BEST SELLERS ============ */
 .best-sellers {
     padding: 80px 0;
-    background:
-        radial-gradient(1200px 400px at 50% 0%, rgba(227, 6, 19, 0.07), transparent 60%),
-        var(--bg-main);
+    background: radial-gradient(1200px 400px at 50% 0%, rgba(227, 6, 19, 0.07), transparent 60%), var(--bg-main);
 }
 
 .section-header {
@@ -232,7 +227,8 @@
 
 .cat-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    /* Автоматически распределяет карточки: минимум 200px, максимум 1fr */
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 18px;
 }
 
@@ -303,9 +299,7 @@
 /* ============ ABOUT / CONTACTS ============ */
 .about-cta {
     padding: 90px 0;
-    background:
-        radial-gradient(800px 300px at 100% 50%, rgba(227, 6, 19, 0.08), transparent 60%),
-        var(--bg-main);
+    background: radial-gradient(800px 300px at 100% 50%, rgba(227, 6, 19, 0.08), transparent 60%), var(--bg-main);
 }
 
 .about-inner {
@@ -383,10 +377,6 @@
     .about-inner {
         grid-template-columns: 1fr;
     }
-
-    .cat-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
 }
 
 @media (max-width: 600px) {
@@ -421,7 +411,22 @@
     }
 
     .cat-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .cat-tile {
+        padding: 16px 14px;
+    }
+
+    .cat-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 20px;
+    }
+
+    .cat-label {
+        font-size: 14px;
     }
 
     .section-header {

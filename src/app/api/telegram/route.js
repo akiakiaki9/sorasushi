@@ -20,15 +20,14 @@ const BUTTONS = {
 const formatPrice = (price) =>
     price > 0 ? `${new Intl.NumberFormat('ru-RU').format(price)} сум` : 'Уточняйте цену';
 
-// Форматирование одного блюда
 function formatMenuItem(item) {
     return `• ${item.name.ru} — ${formatPrice(item.price)}`;
 }
 
 const normalize = (text) => text.trim().toLowerCase().replace(/ё/g, 'е');
-const categoryButton = ({ emoji, name }) => `${emoji} ${name}`;
+// Теперь берем name.ru
+const categoryButton = ({ emoji, name }) => `${emoji} ${name.ru}`;
 
-// Создание клавиатуры
 function replyKeyboard(rows, placeholder = 'Выберите действие') {
     return {
         keyboard: rows.map((row) => row.map((text) => ({ text }))),
@@ -59,7 +58,6 @@ function menuKeyboard() {
     return replyKeyboard(rows, 'Выберите категорию');
 }
 
-// Генерация полного меню (разбивка на сообщения)
 function buildFullMenuMessages() {
     const messages = [];
     let chunk = [
@@ -71,7 +69,7 @@ function buildFullMenuMessages() {
     for (const category of MENU_CATEGORIES) {
         const categoryLines = [
             '',
-            `${category.emoji} ${category.name}`,
+            `${category.emoji} ${category.name.ru}`, // <-- Исправлено
             ...menuData
                 .filter((item) => item.category === category.id)
                 .map(formatMenuItem)
@@ -95,14 +93,13 @@ const FULL_MENU_MESSAGES = buildFullMenuMessages();
 function categoryMenuText(category) {
     const items = menuData.filter((item) => item.category === category.id);
     return [
-        `${category.emoji} ${category.name}`,
+        `${category.emoji} ${category.name.ru}`, // <-- Исправлено
         `${items.length} блюд`,
         '',
         ...items.map(formatMenuItem),
     ].join('\n');
 }
 
-// Тексты
 function orderText() {
     return [
         '🛒 Заказ оформляется на сайте.',
@@ -147,7 +144,6 @@ function helpText() {
     ].join('\n');
 }
 
-// Inline кнопки
 function inlineUrlKeyboard(buttons) {
     return {
         inline_keyboard: buttons.map(({ text, url }) => [{ text, url }]),
@@ -165,7 +161,6 @@ const CONTACT_BUTTONS = [
     { text: '✈️ Telegram', url: 'https://t.me/sorasushi_bukhara' },
 ];
 
-// API методы Telegram
 async function callTelegram(token, method, payload) {
     const response = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
         method: 'POST',
@@ -213,11 +208,10 @@ function findCategory(text) {
     if (exactMatch) return exactMatch;
 
     return [...MENU_CATEGORIES]
-        .sort((left, right) => right.name.length - left.name.length)
-        .find((category) => normalizedText.includes(normalize(category.name)));
+        .sort((left, right) => right.name.ru.length - left.name.ru.length)
+        .find((category) => normalizedText.includes(normalize(category.name.ru)));
 }
 
-// Обработка сообщений (включая автоответчик)
 async function handleMessage(token, message) {
     if (!message?.chat || message.chat.type !== 'private') return;
 
@@ -225,7 +219,6 @@ async function handleMessage(token, message) {
     const text = typeof message.text === 'string' ? message.text.trim() : '';
     const command = text.split(/\s+/)[0].split('@')[0].toLowerCase();
 
-    // /start
     if (command === '/start') {
         await sendMessage(
             token,
@@ -240,7 +233,6 @@ async function handleMessage(token, message) {
         return;
     }
 
-    // /menu или кнопки меню
     if (command === '/menu' || text === BUTTONS.menu || text === BUTTONS.allMenu) {
         await sendFullMenu(token, chatId);
         return;
@@ -290,7 +282,6 @@ async function handleMessage(token, message) {
         return;
     }
 
-    // Поиск категории по тексту
     const category = findCategory(text);
     if (category) {
         await sendMessage(token, chatId, categoryMenuText(category), menuKeyboard());
@@ -298,7 +289,6 @@ async function handleMessage(token, message) {
         return;
     }
 
-    // Умный автоответчик по ключевым словам
     const normalizedText = normalize(text);
     if (/(заказ|заказать|оформ|купить)/.test(normalizedText)) {
         await sendMessage(token, chatId, orderText());
@@ -324,7 +314,6 @@ async function handleMessage(token, message) {
         return;
     }
 
-    // АВТООТВЕТЧИК (если бот не понял)
     await sendMessage(
         token,
         chatId,
