@@ -479,7 +479,7 @@ export const menuData = [
             en: 'baked chicken, baked salmon, Kappa maki, garlic bread, Coca-Cola 1 liter.'
         },
         price: 99000,
-        image: '/images/menu/37.png',
+        image: '/images/menu/101.png',
     },
     {
         id: 102,
@@ -491,7 +491,7 @@ export const menuData = [
             en: 'baked chicken, Philadelphia light, mini crab roll. 24 pcs. For 2–3 people.'
         },
         price: 90000,
-        image: '/images/menu/38.png',
+        image: '/images/menu/102.png',
     },
     {
         id: 103,
@@ -503,7 +503,7 @@ export const menuData = [
             en: 'baked eel, Philadelphia tempura. 24 pcs. For 2–3 people.'
         },
         price: 120000,
-        image: '/images/menu/39.png',
+        image: '/images/menu/103.png',
     },
     {
         id: 104,
@@ -515,7 +515,7 @@ export const menuData = [
             en: 'baked chicken, baked salmon, baked eel, baked Caesar. 32 pcs. For 3–4 people.'
         },
         price: 150000,
-        image: '/images/menu/40.png',
+        image: '/images/menu/104.png',
     },
     {
         id: 105,
@@ -527,7 +527,7 @@ export const menuData = [
             en: 'Philadelphia tempura, chicken tempura, spicy tempura, shrimp tempura. 32 pcs. For 3–4 people.'
         },
         price: 160000,
-        image: '/images/menu/41.png',
+        image: '/images/menu/105.png',
     },
     {
         id: 106,
@@ -539,7 +539,7 @@ export const menuData = [
             en: 'Philadelphia classic, California with smoked salmon, baked salmon, mini salmon roll. 32 pcs. For 2–3 people.'
         },
         price: 200000,
-        image: '/images/menu/42.png',
+        image: '/images/menu/106.png',
     },
     {
         id: 107,
@@ -551,7 +551,7 @@ export const menuData = [
             en: 'California with eel, Philadelphia light, Kappa maki, baked tuna, spicy tempura, Kirin. 48 pcs. For 4–6 people.'
         },
         price: 230000,
-        image: '/images/menu/43.png',
+        image: '/images/menu/107.png',
     },
     {
         id: 108,
@@ -563,7 +563,7 @@ export const menuData = [
             en: 'baked chicken, baked tuna, Philadelphia tempura, creamy tuna with sesame, Kappa maki. 40 pcs. For 4–5 people.'
         },
         price: 250000,
-        image: '/images/menu/44.png',
+        image: '/images/menu/108.png',
     },
 
     // ================= ЗАКУСКИ =================
@@ -577,7 +577,7 @@ export const menuData = [
             en: 'cheese, mayonnaise, dill. Baked in the oven.'
         },
         price: 15000,
-        image: '/images/menu/45.png',
+        image: '/images/menu/201.png',
     },
     {
         id: 202,
@@ -589,7 +589,7 @@ export const menuData = [
             en: 'potato, salt.'
         },
         price: 15000,
-        image: '/images/menu/46.png',
+        image: '/images/menu/202.png',
     },
     {
         id: 203,
@@ -601,7 +601,7 @@ export const menuData = [
             en: 'potato, spices, vegetable oil.'
         },
         price: 15000,
-        image: '/images/menu/47.png',
+        image: '/images/menu/203.png',
     },
     {
         id: 204,
@@ -613,7 +613,7 @@ export const menuData = [
             en: 'mussels, pink sauce, cheese, mozzarella, unagi sauce, lemon. 5 pcs.'
         },
         price: 50000,
-        image: '/images/menu/48.png',
+        image: '/images/menu/204.png',
     },
     {
         id: 205,
@@ -625,7 +625,7 @@ export const menuData = [
             en: 'shrimp, spicy sauce, batter. 5 pcs.'
         },
         price: 65000,
-        image: '/images/menu/49.png',
+        image: '/images/menu/205.png',
     },
 
     // ================= СУПЫ =================
@@ -639,7 +639,7 @@ export const menuData = [
             en: 'shrimp, shiitake mushrooms, coconut milk, cherry tomatoes, kaffir lime leaves, Tom Yum paste, lime.'
         },
         price: 50000,
-        image: '/images/menu/50.png',
+        image: '/images/menu/301.png',
     },
     {
         id: 302,
@@ -651,7 +651,7 @@ export const menuData = [
             en: 'wheat noodles, ramen, chicken fillet, ajitama egg, shiitake mushrooms, green onion, corn, spicy sauce, Korean cheese, sesame.'
         },
         price: 40000,
-        image: '/images/menu/51.png',
+        image: '/images/menu/302.png',
     },
 
     // ================= ВОК =================
@@ -661,7 +661,7 @@ export const menuData = [
         name: { ru: 'Домашняя лапша с овощами', uz: 'Sabzavotli uy ugra', en: 'Homemade Noodles with Vegetables' },
         desc: { ru: 'Основа для ВОК.', uz: 'VOK uchun asos.', en: 'Base for WOK.' },
         price: 20000,
-        image: '/images/menu/52.png',
+        image: '/images/menu/401.png',
     },
     {
         id: 402,
@@ -669,7 +669,7 @@ export const menuData = [
         name: { ru: 'Яичная лапша с овощами', uz: 'Tuxumli ugra sabzavotlar bilan', en: 'Egg Noodles with Vegetables' },
         desc: { ru: 'Основа для ВОК.', uz: 'VOK uchun asos.', en: 'Base for WOK.' },
         price: 22000,
-        image: '/images/menu/53.png',
+        image: '/images/menu/402.png',
     },
     {
         id: 403,
@@ -677,7 +677,7 @@ export const menuData = [
         name: { ru: 'Гречневая лапша с овощами', uz: 'Grek yong\'oqli ugra sabzavotlar bilan', en: 'Buckwheat Noodles with Vegetables' },
         desc: { ru: 'Основа для ВОК.', uz: 'VOK uchun asos.', en: 'Base for WOK.' },
         price: 22000,
-        image: '/images/menu/54.png',
+        image: '/images/menu/403.png',
     },
     {
         id: 404,
@@ -685,7 +685,7 @@ export const menuData = [
         name: { ru: 'Пшеничная лапша', uz: 'Bug\'doy ugra', en: 'Wheat Noodles' },
         desc: { ru: 'Основа для ВОК.', uz: 'VOK uchun asos.', en: 'Base for WOK.' },
         price: 22000,
-        image: '/images/menu/55.png',
+        image: '/images/menu/404.png',
     },
     {
         id: 405,
@@ -693,7 +693,7 @@ export const menuData = [
         name: { ru: 'Рис с овощами', uz: 'Sabzavotli guruch', en: 'Rice with Vegetables' },
         desc: { ru: 'Основа для ВОК.', uz: 'VOK uchun asos.', en: 'Base for WOK.' },
         price: 18000,
-        image: '/images/menu/56.png',
+        image: '/images/menu/405.png',
     },
     {
         id: 406,
@@ -701,7 +701,7 @@ export const menuData = [
         name: { ru: 'Говядина', uz: 'Mol go\'shti', en: 'Beef' },
         desc: { ru: 'Дополнительный ингредиент для ВОК.', uz: 'VOK uchun qo\'shimcha ingredient.', en: 'Additional ingredient for WOK.' },
         price: 12000,
-        image: '/images/menu/57.png',
+        image: '/images/menu/406.png',
     },
     {
         id: 407,
@@ -709,7 +709,7 @@ export const menuData = [
         name: { ru: 'Курица', uz: 'Tovuq', en: 'Chicken' },
         desc: { ru: 'Дополнительный ингредиент для ВОК.', uz: 'VOK uchun qo\'shimcha ingredient.', en: 'Additional ingredient for WOK.' },
         price: 5000,
-        image: '/images/menu/58.png',
+        image: '/images/menu/407.png',
     },
     {
         id: 408,
@@ -717,7 +717,7 @@ export const menuData = [
         name: { ru: 'Шампиньоны', uz: 'Shampinyonlar', en: 'Champignons' },
         desc: { ru: 'Дополнительный ингредиент для ВОК.', uz: 'VOK uchun qo\'shimcha ingredient.', en: 'Additional ingredient for WOK.' },
         price: 7000,
-        image: '/images/menu/59.png',
+        image: '/images/menu/408.png',
     },
     {
         id: 409,
@@ -725,7 +725,7 @@ export const menuData = [
         name: { ru: 'Древесные грибы', uz: 'Yog\'och qo\'ziqorinlari', en: 'Wood Ear Mushrooms' },
         desc: { ru: 'Дополнительный ингредиент для ВОК.', uz: 'VOK uchun qo\'shimcha ingredient.', en: 'Additional ingredient for WOK.' },
         price: 5000,
-        image: '/images/menu/60.png',
+        image: '/images/menu/409.png',
     },
     {
         id: 410,
@@ -733,7 +733,7 @@ export const menuData = [
         name: { ru: 'Креветка', uz: 'Krevetka', en: 'Shrimp' },
         desc: { ru: 'Дополнительный ингредиент для ВОК.', uz: 'VOK uchun qo\'shimcha ingredient.', en: 'Additional ingredient for WOK.' },
         price: 25000,
-        image: '/images/menu/61.png',
+        image: '/images/menu/410.png',
     },
     {
         id: 411,
@@ -741,7 +741,7 @@ export const menuData = [
         name: { ru: 'Лосось', uz: 'Losos', en: 'Salmon' },
         desc: { ru: 'Дополнительный ингредиент для ВОК.', uz: 'VOK uchun qo\'shimcha ingredient.', en: 'Additional ingredient for WOK.' },
         price: 37000,
-        image: '/images/menu/62.png',
+        image: '/images/menu/411.png',
     },
     {
         id: 412,
@@ -749,7 +749,7 @@ export const menuData = [
         name: { ru: 'Острый (пикантный) соус', uz: 'Achchiq (pikant) sous', en: 'Spicy (Piquant) Sauce' },
         desc: { ru: 'Соус для ВОК.', uz: 'VOK uchun sous.', en: 'Sauce for WOK.' },
         price: 3000,
-        image: '/images/menu/63.png',
+        image: '/images/menu/412.png',
     },
     {
         id: 413,
@@ -757,7 +757,7 @@ export const menuData = [
         name: { ru: 'Кисло-сладкий (классический) соус', uz: 'Shirin-nordon (klassik) sous', en: 'Sweet and Sour (Classic) Sauce' },
         desc: { ru: 'Соус для ВОК.', uz: 'VOK uchun sous.', en: 'Sauce for WOK.' },
         price: 3000,
-        image: '/images/menu/64.png',
+        image: '/images/menu/413.png',
     },
     {
         id: 414,
@@ -765,7 +765,7 @@ export const menuData = [
         name: { ru: 'Терияки (насыщенный) соус', uz: 'Teriyaki (to\'yingan) sous', en: 'Teriyaki (Rich) Sauce' },
         desc: { ru: 'Соус для ВОК.', uz: 'VOK uchun sous.', en: 'Sauce for WOK.' },
         price: 3000,
-        image: '/images/menu/65.png',
+        image: '/images/menu/414.png',
     },
 
     // ================= САЛАТЫ =================
@@ -779,7 +779,7 @@ export const menuData = [
             en: 'tomato, cucumber, bell pepper, greens.'
         },
         price: 20000,
-        image: '/images/menu/66.png',
+        image: '/images/menu/501.png',
     },
     {
         id: 502,
@@ -791,7 +791,7 @@ export const menuData = [
             en: 'iceberg, chicken, croutons, tomato, quail eggs, mayonnaise.'
         },
         price: 35000,
-        image: '/images/menu/67.png',
+        image: '/images/menu/502.png',
     },
     {
         id: 503,
@@ -803,7 +803,7 @@ export const menuData = [
             en: 'sausage, ham, turkey, cheese, fresh cucumber, green peas, mayonnaise.'
         },
         price: 30000,
-        image: '/images/menu/68.png',
+        image: '/images/menu/503.png',
     },
     {
         id: 504,
@@ -815,7 +815,7 @@ export const menuData = [
             en: 'eggplants, starch, cottage cheese, sweet and spicy sauce, sesame, syrup, light caramel.'
         },
         price: 35000,
-        image: '/images/menu/69.png',
+        image: '/images/menu/504.png',
     },
     {
         id: 505,
@@ -827,7 +827,7 @@ export const menuData = [
             en: 'feta cheese, olives, black olives, tomato, cucumber, bell pepper, lettuce leaves, olive oil, dressing.'
         },
         price: 30000,
-        image: '/images/menu/70.png',
+        image: '/images/menu/505.png',
     },
     {
         id: 506,
@@ -839,7 +839,7 @@ export const menuData = [
             en: 'potato, carrot, sausage, egg, peas, mayonnaise.'
         },
         price: 25000,
-        image: '/images/menu/71.png',
+        image: '/images/menu/506.png',
     },
     {
         id: 507,
@@ -851,6 +851,6 @@ export const menuData = [
             en: 'beetroot, sausage, cabbage, cucumber, chips, peas, mayonnaise.'
         },
         price: 28000,
-        image: '/images/menu/72.png',
+        image: '/images/menu/507.png',
     }
 ];
