@@ -1,39 +1,7 @@
 import Link from 'next/link';
 import { getDictionary } from '@/lib/dictionaries';
-import { menuData, CATEGORIES } from '@/data/menu';
-import ProductCard from '@/components/ProductCard/ProductCard';
 import { FaTruck, FaLeaf, FaAward, FaPhoneAlt } from 'react-icons/fa';
-import { GiSushis, GiChopsticks, GiNoodles, GiFrenchFries } from 'react-icons/gi';
-import { MdLocalDrink, MdOutlineRiceBowl } from 'react-icons/md';
-import { TbSalad } from 'react-icons/tb';
 import './page.css';
-
-// Маппинг ID категории → иконка
-const CATEGORY_ICONS = {
-    rolls: GiSushis,
-    sets: GiChopsticks,
-    snacks: GiFrenchFries,
-    soups: GiNoodles,
-    wok: MdOutlineRiceBowl,
-    salads: TbSalad,
-    drinks: MdLocalDrink,
-};
-
-const formatDishCount = (count, locale) => {
-    if (locale === 'ru') {
-        const lastDigit = count % 10;
-        const lastTwoDigits = count % 100;
-        const noun = lastDigit === 1 && lastTwoDigits !== 11
-            ? 'блюдо'
-            : lastDigit >= 2 && lastDigit <= 4 && (lastTwoDigits < 12 || lastTwoDigits > 14)
-                ? 'блюда'
-                : 'блюд';
-        return `${count} ${noun}`;
-    }
-
-    if (locale === 'uz') return `${count} taom`;
-    return `${count} ${count === 1 ? 'dish' : 'dishes'}`;
-};
 
 const features = [
     { Icon: FaTruck, title: 'Быстрая доставка', text: 'Привезем ваш заказ по Бухаре в течение 60 минут.' },
@@ -44,10 +12,6 @@ const features = [
 export default async function HomePage({ params }) {
     const { locale } = await params;
     const dict = getDictionary(locale);
-    const bestSellers = menuData.slice(0, 4);
-
-    // Убираем "all" из домашних категорий
-    const homeCategories = CATEGORIES.filter(cat => cat.id !== 'all');
 
     return (
         <div className="home">
@@ -91,45 +55,6 @@ export default async function HomePage({ params }) {
                             </div>
                         </div>
                     ))}
-                </div>
-            </section>
-
-            {/* ================= ХИТЫ ПРОДАЖ ================= */}
-            <section className="best-sellers">
-                <div className="container">
-                    <div className="section-header">
-                        <h2>Хиты продаж</h2>
-                        <Link href={`/${locale}/menu`} className="view-all">Смотреть все →</Link>
-                    </div>
-                    <div className="grid-4">
-                        {bestSellers.map((product) => (
-                            <ProductCard key={product.id} product={product} locale={locale} />
-                        ))}
-                    </div>
-                </div>
-            </section>
-
-            {/* ================= КАТЕГОРИИ ================= */}
-            <section className="home-categories">
-                <div className="container">
-                    <div className="section-header">
-                        <h2>Выберите категорию</h2>
-                        <Link href={`/${locale}/menu`} className="view-all">Всё меню →</Link>
-                    </div>
-                    <div className="cat-grid">
-                        {homeCategories.map((cat) => {
-                            const Icon = CATEGORY_ICONS[cat.id] || GiSushis;
-                            const dishCount = menuData.filter((item) => item.category === cat.id).length;
-                            return (
-                                <Link key={cat.id} href={`/${locale}/menu?category=${cat.id}`} className="cat-tile">
-                                    <span className="cat-icon"><Icon /></span>
-                                    <span className="cat-label">{cat.name[locale] || cat.name.ru}</span>
-                                    <span className="cat-count">{formatDishCount(dishCount, locale)}</span>
-                                    <span className="cat-arrow">→</span>
-                                </Link>
-                            );
-                        })}
-                    </div>
                 </div>
             </section>
 

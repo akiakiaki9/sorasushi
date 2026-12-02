@@ -1,8 +1,5 @@
-import { CATEGORIES, menuData } from '@/data/menu';
-
 const PHONE = '+998 70 165 99 66';
 const MAP_URL = 'https://yandex.uz/maps/-/CXsZQVkX';
-const MENU_CATEGORIES = CATEGORIES.filter((category) => category.id !== 'all');
 
 // Хранилище корзин и состояний (в памяти)
 const userCarts = {};
@@ -10,14 +7,12 @@ const userStates = {};
 
 const BUTTONS = {
     menu: '🍣 Меню',
-    allMenu: '📋 Полное меню',
     order: '🛒 Корзина',
     delivery: '🚚 Доставка',
     hours: '🕒 Время работы',
     contacts: '📍 Контакты',
     info: 'ℹ️ Помощь',
     home: '🏠 Главное меню',
-    categories: '📂 Категории',
     checkout: '✅ Оформить заказ',
     clearCart: '🗑 Очистить корзину',
 };
@@ -25,12 +20,7 @@ const BUTTONS = {
 const formatPrice = (price) =>
     price > 0 ? `${new Intl.NumberFormat('ru-RU').format(price)} сум` : 'Уточняйте цену';
 
-function formatMenuItem(item) {
-    return `• ${item.name.ru} — ${formatPrice(item.price)}`;
-}
-
 const normalize = (text) => text.trim().toLowerCase().replace(/ё/g, 'е');
-const categoryButton = ({ emoji, name }) => `${emoji} ${name.ru}`;
 
 function replyKeyboard(rows, placeholder = 'Выберите действие') {
     return {
@@ -50,18 +40,6 @@ function mainKeyboard() {
     ]);
 }
 
-function menuKeyboard() {
-    const rows = [];
-    const buttons = MENU_CATEGORIES.map(categoryButton);
-    for (let index = 0; index < buttons.length; index += 2) {
-        rows.push(buttons.slice(index, index + 2));
-    }
-    rows.push([BUTTONS.categories, BUTTONS.allMenu]);
-    rows.push([BUTTONS.order, BUTTONS.home]);
-    rows.push([BUTTONS.info]);
-    return replyKeyboard(rows, 'Выберите категорию');
-}
-
 function cartKeyboard() {
     return replyKeyboard([
         [BUTTONS.checkout],
@@ -70,61 +48,11 @@ function cartKeyboard() {
     ], 'Управление корзиной');
 }
 
-function buildFullMenuMessages() {
-    const messages = [];
-    let chunk = [
-        '🍣 Sora Sushi — полное меню',
-        'Выберите категорию кнопкой снизу или закажите на сайте.',
-    ];
-    let length = chunk.join('\n').length;
-
-    for (const category of MENU_CATEGORIES) {
-        const categoryLines = [
-            '',
-            `${category.emoji} ${category.name.ru}`,
-            ...menuData
-                .filter((item) => item.category === category.id)
-                .map(formatMenuItem)
-        ];
-        const categoryLength = categoryLines.join('\n').length + 1;
-        if (chunk.length > 2 && length + categoryLength > 3500) {
-            messages.push(chunk.join('\n'));
-            chunk = ['🍣 Sora Sushi — меню (продолжение)'];
-            length = chunk[0].length;
-        }
-        chunk.push(...categoryLines);
-        length += categoryLength;
-    }
-
-    messages.push(chunk.join('\n'));
-    return messages;
-}
-
-const FULL_MENU_MESSAGES = buildFullMenuMessages();
-
-// Генерация сообщения с категорией и inline-кнопками для добавления
-function getCategoryMenu(category) {
-    const items = menuData.filter((item) => item.category === category.id);
-    const text = [
-        `${category.emoji} ${category.name.ru}`,
-        `${items.length} блюд`,
-        '',
-        ...items.map(item => `${item.name.ru} — ${formatPrice(item.price)}`),
-    ].join('\n');
-
-    // Inline-кнопки для добавления в корзину (по 1 в ряд для удобства)
-    const inlineKeyboard = items.map(item => ([
-        { text: `➕ ${item.name.ru} (${formatPrice(item.price)})`, callback_data: `add_${item.id}` }
-    ]));
-
-    return { text, reply_markup: { inline_keyboard: inlineKeyboard } };
-}
-
 function orderText() {
     return [
-        '🛒 Заказ оформляется прямо в боте.',
+        '🛒 Заказ временно недоступен.',
         '',
-        'Выберите блюда из меню, затем нажмите «Корзина» и оформите заказ.',
+        'Меню временно недоступно.',
         `Если нужна помощь, позвоните: ${PHONE}`,
     ].join('\n');
 }
@@ -133,7 +61,7 @@ function deliveryText() {
     return [
         '🚚 Доставка по Бухаре.',
         'Работаем ежедневно с 10:00 до 23:00.',
-        'Оформить заказ можно прямо в боте — нажмите «Корзина».',
+        'Меню временно недоступно.',
         `Стоимость и доступность доставки уточняются при оформлении или по телефону ${PHONE}.`,
     ].join('\n');
 }
@@ -158,7 +86,7 @@ function contactsText() {
 function helpText() {
     return [
         'ℹ️ Я автоответчик Sora Sushi.',
-        'Кнопками снизу можно открыть меню, корзину, узнать о доставке и контактах.',
+        'Меню временно недоступно. Кнопками снизу можно узнать о доставке и контактах.',
         `Для срочных вопросов звоните: ${PHONE}`,
     ].join('\n');
 }
@@ -199,27 +127,6 @@ async function sendMessage(token, chatId, text, replyMarkup = mainKeyboard()) {
         ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
         disable_web_page_preview: true,
     });
-}
-
-async function sendFullMenu(token, chatId) {
-    for (let index = 0; index < FULL_MENU_MESSAGES.length; index += 1) {
-        await sendMessage(token, chatId, FULL_MENU_MESSAGES[index], menuKeyboard());
-        if (index < FULL_MENU_MESSAGES.length - 1) {
-            await new Promise((resolve) => setTimeout(resolve, 1100));
-        }
-    }
-}
-
-function findCategory(text) {
-    const normalizedText = normalize(text);
-    const exactMatch = MENU_CATEGORIES.find(
-        (category) => normalizedText === normalize(categoryButton(category))
-    );
-    if (exactMatch) return exactMatch;
-
-    return [...MENU_CATEGORIES]
-        .sort((left, right) => right.name.ru.length - left.name.ru.length)
-        .find((category) => normalizedText.includes(normalize(category.name.ru)));
 }
 
 // --- ЛОГИКА КОРЗИНЫ ---
@@ -336,8 +243,8 @@ async function handleMessage(token, message, adminChatId) {
         return;
     }
 
-    if (command === '/menu' || text === BUTTONS.menu || text === BUTTONS.allMenu) {
-        await sendFullMenu(token, chatId);
+    if (command === '/menu' || text === BUTTONS.menu) {
+        await sendMessage(token, chatId, 'Меню временно недоступно.');
         return;
     }
 
@@ -360,7 +267,7 @@ async function handleMessage(token, message, adminChatId) {
     if (text === BUTTONS.checkout) {
         const cart = userCarts[chatId] || [];
         if (cart.length === 0) {
-            await sendMessage(token, chatId, 'Ваша корзина пуста. Добавьте блюда из меню.', menuKeyboard());
+            await sendMessage(token, chatId, 'Ваша корзина пуста. Меню временно недоступно.', mainKeyboard());
             return;
         }
         userStates[chatId] = { step: 'name' };
@@ -389,24 +296,6 @@ async function handleMessage(token, message, adminChatId) {
         return;
     }
 
-    if (text === BUTTONS.categories) {
-        await sendMessage(
-            token,
-            chatId,
-            'Выберите категорию на клавиатуре снизу.',
-            menuKeyboard()
-        );
-        return;
-    }
-
-    // Если это категория — показываем блюда с кнопками добавления
-    const category = findCategory(text);
-    if (category) {
-        const { text: catText, reply_markup } = getCategoryMenu(category);
-        await sendMessage(token, chatId, catText, reply_markup);
-        return;
-    }
-
     // Обработка ключевых слов
     const normalizedText = normalize(text);
     if (/(заказ|заказать|оформ|купить)/.test(normalizedText)) {
@@ -427,7 +316,7 @@ async function handleMessage(token, message, adminChatId) {
         return;
     }
     if (/(меню|каталог|список)/.test(normalizedText)) {
-        await sendFullMenu(token, chatId);
+        await sendMessage(token, chatId, 'Меню временно недоступно.');
         return;
     }
 
@@ -439,32 +328,13 @@ async function handleMessage(token, message, adminChatId) {
     );
 }
 
-// --- ОБРАБОТКА INLINE-КНОПОК (ДОБАВЛЕНИЕ В КОРЗИНУ) ---
+// --- ОБРАБОТКА INLINE-КНОПОК ---
 async function handleCallback(token, callback) {
-    const chatId = callback.message.chat.id;
-    const data = callback.data;
-
-    if (data.startsWith('add_')) {
-        const itemId = parseInt(data.replace('add_', ''));
-        const product = menuData.find(p => p.id === itemId);
-
-        if (product) {
-            if (!userCarts[chatId]) userCarts[chatId] = [];
-            const existing = userCarts[chatId].find(item => item.id === itemId);
-
-            if (existing) {
-                existing.qty += 1;
-            } else {
-                userCarts[chatId].push({ ...product, qty: 1 });
-            }
-
-            await callTelegram(token, 'answerCallbackQuery', {
-                callback_query_id: callback.id,
-                text: `✅ ${product.name.ru} добавлен в корзину!`,
-                show_alert: false
-            });
-        }
-    }
+    await callTelegram(token, 'answerCallbackQuery', {
+        callback_query_id: callback.id,
+        text: 'Меню временно недоступно.',
+        show_alert: true
+    });
 }
 
 export async function POST(request) {
