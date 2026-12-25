@@ -129,57 +129,58 @@ async function sendMessage(token, chatId, text, replyMarkup = mainKeyboard()) {
     });
 }
 
-// --- МЕНЮ ---
+async function editMessageReplyMarkup(token, chatId, messageId, replyMarkup) {
+    return callTelegram(token, 'editMessageReplyMarkup', {
+        chat_id: chatId,
+        message_id: messageId,
+        reply_markup: replyMarkup,
+    });
+}
+
+// --- МЕНЮ (КНОПКИ) ---
 
 function getRolls() {
     return menuData.filter((item) => item.category === 'rolls');
 }
 
 function menuText() {
-    const rolls = getRolls();
-    const lines = rolls.map((item, idx) =>
-        `${idx + 1}. ${item.name.ru} — ${formatPrice(item.price)}`
-    );
     return [
         '🍣 <b>Меню (роллы):</b>',
         '',
-        ...lines,
-        '',
-        'Чтобы добавить в корзину, отправьте номер позиции (например: 1).',
-        'Можно отправить несколько номеров через запятую: 1, 2, 5.',
+        'Нажмите на кнопку с блюдом, чтобы добавить его в корзину.',
+        'Цена указана на кнопке.',
     ].join('\n');
 }
 
-function addItemsByNumbers(chatId, text) {
+function menuInlineKeyboard() {
     const rolls = getRolls();
-    const numbers = text
-        .split(/[,\s]+/)
-        .map((n) => parseInt(n, 10))
-        .filter((n) => Number.isInteger(n) && n >= 1 && n <= rolls.length);
-
-    if (numbers.length === 0) return null;
-
-    if (!userCarts[chatId]) userCarts[chatId] = [];
-
-    const added = [];
-    numbers.forEach((num) => {
-        const item = rolls[num - 1];
-        if (!item) return;
-        const existing = userCarts[chatId].find((i) => i.id === item.id);
-        if (existing) {
-            existing.qty += 1;
-        } else {
-            userCarts[chatId].push({
-                id: item.id,
-                name: item.name,
-                price: item.price,
-                qty: 1,
-            });
+    // по 1 кнопке в ряд (можно по 2 — поменяй rows)
+    const rows = rolls.map((item) => ([
+        {
+            text: `${item.name.ru} — ${formatPrice(item.price)}`,
+            callback_data: `add:${item.id}`,
         }
-        added.push(item.name.ru);
-    });
+    ]));
+    rows.push([
+        { text: '🛒 Корзина', callback_data: 'cart:show' },
+        { text: '✅ Оформить заказ', callback_data: 'cart:checkout' },
+    ]);
+    return { inline_keyboard: rows };
+}
 
-    return added;
+function addItemToCart(chatId, item) {
+    if (!userCarts[chatId]) userCarts[chatId] = [];
+    const existing = userCarts[chatId].find((i) => i.id === item.id);
+    if (existing) {
+        existing.qty += 1;
+    } else {
+        userCarts[chatId].push({
+            id: item.id,
+            name: item.name,
+            price: item.price,
+            qty: 1,
+        });
+    }
 }
 
 // --- ЛОГИКА КОРЗИНЫ ---
@@ -203,6 +204,16 @@ function getCartText(chatId) {
     ].join('\n');
 }
 
+function cartInlineKeyboard() {
+    return {
+        inline_keyboard: [
+            [{ text: '🍣 Меню', callback_data: 'menu:show' }],
+            [{ text: '✅ Оформить заказ', callback_data: 'cart:checkout' }],
+            [{ text: '🗑 Очистить корзину', callback_data: 'cart:clear' }],
+        ],
+    };
+}
+
 // --- ОБРАБОТКА СООБЩЕНИЙ ---
 
 async function handleMessage(token, message, adminChatId) {
@@ -214,7 +225,6 @@ async function handleMessage(token, message, adminChatId) {
 
     const state = userStates[chatId];
 
-    // Состояния оформления заказа
     if (state && state.step !== 'idle') {
         if (text === '/cancel' || text === 'Отмена') {
             userStates[chatId] = { step: 'idle' };
@@ -308,7 +318,6 @@ async function handleMessage(token, message, adminChatId) {
         }
     }
 
-    // Стандартная логика
     if (command === '/start') {
         await sendMessage(
             token,
@@ -322,7 +331,7 @@ async function handleMessage(token, message, adminChatId) {
     }
 
     if (command === '/menu' || text === BUTTONS.menu) {
-        await sendMessage(token, chatId, menuText());
+        await sendMessage(token, chatId, menuText(), menuInlineKeyboard());
         return;
     }
 
@@ -374,23 +383,9 @@ async function handleMessage(token, message, adminChatId) {
         return;
     }
 
-    // Добавление позиций по номеру
     const normalizedText = normalize(text);
-    if (/^[\d,\s]+$/.test(text)) {
-        const added = addItemsByNumbers(chatId, text);
-        if (added && added.length > 0) {
-            await sendMessage(
-                token,
-                chatId,
-                `✅ Добавлено в корзину:\n${added.map((n) => `• ${n}`).join('\n')}\n\n${getCartText(chatId)}`,
-                cartKeyboard()
-            );
-            return;
-        }
-    }
-
     if (/(заказ|заказать|оформ|купить)/.test(normalizedText)) {
-        await sendMessage(token, chatId, 'Чтобы оформить заказ, сначала добавьте блюда из меню, затем нажмите «🛒 Корзина» → «✅ Оформить заказ».');
+        await sendMessage(token, chatId, 'Чтобы оформить заказ, откройте меню кнопкой «🍣 Меню», добавьте блюда, затем нажмите «🛒 Корзина» → «✅ Оформить заказ».');
         return;
     }
     if (/(достав|курьер)/.test(normalizedText)) {
@@ -407,7 +402,7 @@ async function handleMessage(token, message, adminChatId) {
         return;
     }
     if (/(меню|каталог|список)/.test(normalizedText)) {
-        await sendMessage(token, chatId, menuText());
+        await sendMessage(token, chatId, menuText(), menuInlineKeyboard());
         return;
     }
 
@@ -420,12 +415,102 @@ async function handleMessage(token, message, adminChatId) {
 }
 
 // --- ОБРАБОТКА INLINE-КНОПОК ---
-async function handleCallback(token, callback) {
-    await callTelegram(token, 'answerCallbackQuery', {
-        callback_query_id: callback.id,
-        text: 'Меню доступно по кнопке «🍣 Меню».',
-        show_alert: true
-    });
+
+async function handleCallback(token, callback, adminChatId) {
+    const chatId = callback.message?.chat?.id;
+    const messageId = callback.message?.message_id;
+    const data = callback.data || '';
+
+    try {
+        // Добавление товара
+        if (data.startsWith('add:')) {
+            const id = Number(data.split(':')[1]);
+            const item = getRolls().find((i) => i.id === id);
+            if (!item) {
+                await callTelegram(token, 'answerCallbackQuery', {
+                    callback_query_id: callback.id,
+                    text: 'Товар не найден',
+                    show_alert: true,
+                });
+                return;
+            }
+            addItemToCart(chatId, item);
+            const cart = userCarts[chatId] || [];
+            const qty = cart.find((i) => i.id === item.id)?.qty || 0;
+            await callTelegram(token, 'answerCallbackQuery', {
+                callback_query_id: callback.id,
+                text: `✅ ${item.name.ru} добавлен в корзину (x${qty})`,
+            });
+            return;
+        }
+
+        if (data === 'menu:show') {
+            await callTelegram(token, 'answerCallbackQuery', {
+                callback_query_id: callback.id,
+                text: 'Меню обновлено',
+            });
+            if (chatId && messageId) {
+                await editMessageReplyMarkup(token, chatId, messageId, menuInlineKeyboard());
+            } else {
+                await sendMessage(token, chatId, menuText(), menuInlineKeyboard());
+            }
+            return;
+        }
+
+        if (data === 'cart:show') {
+            await callTelegram(token, 'answerCallbackQuery', {
+                callback_query_id: callback.id,
+                text: 'Корзина',
+            });
+            await sendMessage(token, chatId, getCartText(chatId), cartInlineKeyboard());
+            return;
+        }
+
+        if (data === 'cart:clear') {
+            delete userCarts[chatId];
+            await callTelegram(token, 'answerCallbackQuery', {
+                callback_query_id: callback.id,
+                text: '🗑 Корзина очищена',
+            });
+            if (chatId) {
+                await sendMessage(token, chatId, '🗑 Корзина очищена.', mainKeyboard());
+            }
+            return;
+        }
+
+        if (data === 'cart:checkout') {
+            const cart = userCarts[chatId] || [];
+            if (cart.length === 0) {
+                await callTelegram(token, 'answerCallbackQuery', {
+                    callback_query_id: callback.id,
+                    text: 'Корзина пуста',
+                    show_alert: true,
+                });
+                return;
+            }
+            await callTelegram(token, 'answerCallbackQuery', {
+                callback_query_id: callback.id,
+                text: 'Оформление заказа',
+            });
+            userStates[chatId] = { step: 'deliveryType' };
+            await sendMessage(token, chatId, '🚚 Выберите способ получения:', deliveryTypeKeyboard());
+            return;
+        }
+
+        await callTelegram(token, 'answerCallbackQuery', {
+            callback_query_id: callback.id,
+            text: 'Неизвестное действие',
+        });
+    } catch (err) {
+        console.error('handleCallback error:', err);
+        try {
+            await callTelegram(token, 'answerCallbackQuery', {
+                callback_query_id: callback.id,
+                text: 'Ошибка. Попробуйте ещё раз.',
+                show_alert: true,
+            });
+        } catch (_) { }
+    }
 }
 
 export async function POST(request) {
@@ -448,7 +533,7 @@ export async function POST(request) {
         if (update.message) {
             await handleMessage(token, update.message, adminChatId);
         } else if (update.callback_query) {
-            await handleCallback(token, update.callback_query);
+            await handleCallback(token, update.callback_query, adminChatId);
         }
 
         return Response.json({ ok: true });
