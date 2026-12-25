@@ -34,13 +34,7 @@ export default function ProductCard({ product, locale }) {
 
     const name = product.name[locale] || product.name.ru;
     const desc = product.desc[locale] || product.desc.ru;
-    // Проверка на наличие картинки, иначе плейсхолдер
     const imageSrc = product.image || FALLBACK_IMAGE;
-    const handleImageError = (event) => {
-        if (!event.currentTarget.src.endsWith(FALLBACK_IMAGE)) {
-            event.currentTarget.src = FALLBACK_IMAGE;
-        }
-    };
 
     return (
         <>
@@ -51,7 +45,16 @@ export default function ProductCard({ product, locale }) {
                     onClick={() => setModalOpen(true)}
                     aria-label={`Открыть ${name}`}
                 >
-                    <img src={imageSrc} alt={name} className="product-image" onError={handleImageError} />
+                    <img
+                        src={imageSrc}
+                        alt={name}
+                        className="product-image"
+                        onError={(e) => {
+                            if (e.currentTarget.src !== window.location.origin + FALLBACK_IMAGE) {
+                                e.currentTarget.src = FALLBACK_IMAGE;
+                            }
+                        }}
+                    />
                     <span className="product-image-zoom">🔍</span>
                 </button>
 
@@ -79,7 +82,15 @@ export default function ProductCard({ product, locale }) {
                             ✕
                         </button>
                         <div className="product-modal-image">
-                            <img src={imageSrc} alt={name} onError={handleImageError} />
+                            <img
+                                src={imageSrc}
+                                alt={name}
+                                onError={(e) => {
+                                    if (e.currentTarget.src !== window.location.origin + FALLBACK_IMAGE) {
+                                        e.currentTarget.src = FALLBACK_IMAGE;
+                                    }
+                                }}
+                            />
                         </div>
                         <div className="product-modal-body">
                             <h2>{name}</h2>

@@ -9,6 +9,7 @@ export default function CheckoutModal({ locale, dict }) {
     const { cart, totalPrice, clearCart, isCheckoutOpen, setIsCheckoutOpen } = useCart();
 
     const [form, setForm] = useState({ name: '', phone: '', address: '', comment: '', lat: null, lon: null });
+    const [deliveryType, setDeliveryType] = useState('delivery'); // delivery | pickup
     const [captcha, setCaptcha] = useState({ a: 0, b: 0, answer: '' });
     const [status, setStatus] = useState('idle'); // idle | loading | success | error
     const [locating, setLocating] = useState(false);
@@ -71,11 +72,21 @@ export default function CheckoutModal({ locale, dict }) {
             return;
         }
 
+        if (deliveryType === 'delivery' && !form.address) {
+            alert('Укажите адрес доставки');
+            return;
+        }
+
         setStatus('loading');
 
-        // Генерируем 6-значный код заказа
         const code = Math.floor(100000 + Math.random() * 900000).toString();
         setOrderCode(code);
+
+        const payloadForm = {
+            ...form,
+            deliveryType,
+            address: deliveryType === 'pickup' ? 'Самовывоз' : form.address,
+        };
 
         try {
             const res = await fetch('/api/send-order', {
@@ -83,7 +94,7 @@ export default function CheckoutModal({ locale, dict }) {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     type: 'order',
-                    form,
+                    form: payloadForm,
                     cart,
                     totalPrice,
                     locale,
@@ -107,6 +118,7 @@ export default function CheckoutModal({ locale, dict }) {
         if (status === 'success') {
             setStatus('idle');
             setForm({ name: '', phone: '', address: '', comment: '', lat: null, lon: null });
+            setDeliveryType('delivery');
         }
     };
 
@@ -130,21 +142,50 @@ export default function CheckoutModal({ locale, dict }) {
                         <h2>Оформление заказа</h2>
                         <p className="checkout-subtitle">Итого к оплате: <strong>{totalPrice.toLocaleString()} сум</strong></p>
 
+                        <div className="delivery-type-switch">
+                            <button
+                                type="button"
+                                className={`delivery-type-btn ${deliveryType === 'delivery' ? 'active' : ''}`}
+                                onClick={() => setDeliveryType('delivery')}
+                            >
+                                🚚 Доставка
+                            </button>
+                            <button
+                                type="button"
+                                className={`delivery-type-btn ${deliveryType === 'pickup' ? 'active' : ''}`}
+                                onClick={() => setDeliveryType('pickup')}
+                            >
+                                🏠 Самовывоз
+                            </button>
+                        </div>
+
+                        {deliveryType === 'delivery' && (
+                            <p className="delivery-free-note">Доставка бесплатная</p>
+                        )}
+
                         <form className="checkout-form" onSubmit={handleSubmit}>
                             <input name="name" placeholder={dict.cart.name} value={form.name} onChange={handleChange} required />
                             <input name="phone" type="tel" placeholder={dict.cart.phone} value={form.phone} onChange={handleChange} required />
 
-                            <div className="address-group">
-                                <input name="address" placeholder={dict.cart.address} value={form.address} onChange={handleChange} required />
-                                <button
-                                    type="button"
-                                    onClick={handleLocate}
-                                    className={`geo-btn ${form.lat ? 'active' : ''}`}
-                                    title="Определить мое местоположение"
-                                >
-                                    <FaMapMarkerAlt /> {locating ? '...' : (form.lat ? 'Есть' : 'Гео')}
-                                </button>
-                            </div>
+                            {deliveryType === 'delivery' && (
+                                <div className="address-group">
+                                    <input name="address" placeholder={dict.cart.address} value={form.address} onChange={handleChange} required />
+                                    <button
+                                        type="button"
+                                        onClick={handleLocate}
+                                        className={`geo-btn ${form.lat ? 'active' : ''}`}
+                                        title="Определить мое местоположение"
+                                    >
+                                        <FaMapMarkerAlt /> {locating ? '...' : (form.lat ? 'Есть' : 'Гео')}
+                                    </button>
+                                </div>
+                            )}
+
+                            {deliveryType === 'pickup' && (
+                                <p className="pickup-info">
+                                    Заберите заказ по адресу: ул. Пиридастгир, 308
+                                </p>
+                            )}
 
                             <textarea name="comment" placeholder={dict.cart.comment} value={form.comment} onChange={handleChange} rows={3} />
 

@@ -17,15 +17,19 @@ export async function POST(request) {
         let replyMarkup = null;
 
         if (type === 'order') {
+            const isPickup = form.deliveryType === 'pickup';
+
             text = `🍣 *НОВЫЙ ЗАКАЗ #${orderCode}* (${locale.toUpperCase()})\n\n`;
             text += `👤 *Имя:* ${form.name}\n`;
             text += `📞 *Телефон:* ${form.phone}\n`;
+            text += `🚚 *Способ получения:* ${isPickup ? 'Самовывоз' : 'Доставка (бесплатная)'}\n`;
 
-            if (form.lat && form.lon) {
+            if (isPickup) {
+                text += `📍 *Адрес самовывоза:* ул. Пиридастгир, 308\n`;
+            } else if (form.lat && form.lon) {
                 text += `📍 *Адрес:* ${form.address}\n`;
                 text += `🗺 *Точка на карте:* [Открыть карту](https://yandex.uz/maps/?pt=${form.lon},${form.lat}&z=18&l=map)\n`;
 
-                // Кнопка маршрута от текущего местоположения до клиента
                 replyMarkup = {
                     inline_keyboard: [[
                         {
@@ -47,6 +51,9 @@ export async function POST(request) {
             });
 
             text += `\n💰 *Итого:* ${totalPrice.toLocaleString()} сум`;
+            if (!isPickup) {
+                text += `\n🚚 *Доставка:* бесплатная`;
+            }
         }
         else if (type === 'complaint') {
             text = `📝 *КНИГА ЖАЛОБ* (${locale.toUpperCase()})\n\n`;
