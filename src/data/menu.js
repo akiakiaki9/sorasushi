@@ -9,6 +9,31 @@ export const CATEGORIES = [
         name: { ru: 'Роллы', uz: 'Rollar', en: 'Rolls' },
         emoji: '🍣'
     },
+    {
+        id: 'sets',
+        name: { ru: 'Сеты', uz: "To'plamlar", en: 'Sets' },
+        emoji: '🍱'
+    },
+    {
+        id: 'snacks',
+        name: { ru: 'Закуски', uz: 'Gazaklar', en: 'Snacks' },
+        emoji: '🍟'
+    },
+    {
+        id: 'soups',
+        name: { ru: 'Супы', uz: "Sho'rvalar", en: 'Soups' },
+        emoji: '🍜'
+    },
+    {
+        id: 'wok',
+        name: { ru: 'ВОК', uz: 'VOK', en: 'WOK' },
+        emoji: '🥡'
+    },
+    {
+        id: 'drinks',
+        name: { ru: 'Напитки', uz: 'Ichimliklar', en: 'Drinks' },
+        emoji: '🥤'
+    },
 ];
 
 export const menuData = [
@@ -292,5 +317,264 @@ export const menuData = [
         desc: { ru: '8 шт.', uz: '8 dona.', en: '8 pcs.' },
         price: 55000,
         image: '/images/menu/35.png',
+    },
+
+    // ================= СЕТЫ =================
+    {
+        id: 101,
+        category: 'sets',
+        name: { ru: 'Сет Корона', uz: 'Korona to\'plami', en: 'Crown Set' },
+        desc: { ru: '56 шт.', uz: '56 dona.', en: '56 pcs.' },
+        price: 290000,
+        image: '/images/menu/101.png',
+    },
+    {
+        id: 102,
+        category: 'sets',
+        name: { ru: 'Сет Жареный', uz: 'Qovurilgan to\'plam', en: 'Fried Set' },
+        desc: { ru: '32 шт.', uz: '32 dona.', en: '32 pcs.' },
+        price: 160000,
+        image: '/images/menu/102.png',
+    },
+    {
+        id: 103,
+        category: 'sets',
+        name: { ru: 'Сет Love', uz: 'Love to\'plami', en: 'Love Set' },
+        desc: { ru: '40 шт.', uz: '40 dona.', en: '40 pcs.' },
+        price: 250000,
+        image: '/images/menu/103.png',
+    },
+    {
+        id: 104,
+        category: 'sets',
+        name: { ru: 'Студенческий сет', uz: 'Talabalar to\'plami', en: 'Student Set' },
+        desc: {
+            ru: '24 шт. + саримсоқли нон',
+            uz: '24 dona + sarimsoqli non',
+            en: '24 pcs + garlic bread'
+        },
+        price: 99000,
+        image: '/images/menu/104.png',
+    },
+    {
+        id: 105,
+        category: 'sets',
+        name: { ru: 'Сет Friends', uz: 'Friends to\'plami', en: 'Friends Set' },
+        desc: { ru: '24 шт.', uz: '24 dona.', en: '24 pcs.' },
+        price: 120000,
+        image: '/images/menu/105.png',
+    },
+    {
+        id: 106,
+        category: 'sets',
+        name: { ru: 'Сет Легенда', uz: 'Legenda to\'plami', en: 'Legend Set' },
+        desc: { ru: '60 шт.', uz: '60 dona.', en: '60 pcs.' },
+        price: 350000,
+        image: '/images/menu/106.png',
+    },
+    {
+        id: 107,
+        category: 'sets',
+        name: { ru: 'Мини-сет', uz: 'Mini to\'plam', en: 'Mini Set' },
+        desc: { ru: '24 шт.', uz: '24 dona.', en: '24 pcs.' },
+        price: 90000,
+        image: '/images/menu/107.png',
+    },
+    {
+        id: 108,
+        category: 'sets',
+        name: { ru: 'Сет Red Mix', uz: 'Red Mix to\'plami', en: 'Red Mix Set' },
+        desc: { ru: '32 шт.', uz: '32 dona.', en: '32 pcs.' },
+        price: 200000,
+        image: '/images/menu/108.png',
+    },
+    {
+        id: 109,
+        category: 'sets',
+        name: { ru: 'Сет Сора', uz: 'Sora to\'plami', en: 'Sora Set' },
+        desc: { ru: 'Сет Сора', uz: 'Sora to\'plami', en: 'Sora Set' },
+        price: 170000,
+        image: '/images/menu/109.png',
+    },
+    {
+        id: 110,
+        category: 'sets',
+        name: { ru: 'Акция: Один дома', uz: 'Aksiya: O\'n boshli uy', en: 'Promo: Home Alone' },
+        desc: {
+            ru: 'Акционная цена: 300 000 сум (обычная 350 000)',
+            uz: 'Aksiya narxi: 300 000 so\'m (odatiy 350 000)',
+            en: 'Promo price: 300,000 sum (regular 350,000)'
+        },
+        price: 300000,
+        image: '/images/menu/110.png',
+    },
+
+    // ================= ЗАКУСКИ =================
+    {
+        id: 201,
+        category: 'snacks',
+        name: { ru: 'Запечённая Ракушка Мидо', uz: 'Pishirilgan Chig\'anoq Mido', en: 'Baked Mido Shell' },
+        desc: { ru: '5 шт.', uz: '5 dona.', en: '5 pcs.' },
+        price: 50000,
+        image: '/images/menu/201.png',
+    },
+    {
+        id: 202,
+        category: 'snacks',
+        name: { ru: 'Чесночный хлеб', uz: 'Sarimsoqli non', en: 'Garlic Bread' },
+        desc: { ru: 'Чесночный хлеб', uz: 'Sarimsoqli non', en: 'Garlic Bread' },
+        price: 15000,
+        image: '/images/menu/202.png',
+    },
+    {
+        id: 203,
+        category: 'snacks',
+        name: { ru: 'Креветка жареная в кляре', uz: 'Klyarda qovurilgan krevetka', en: 'Fried Shrimp in Batter' },
+        desc: { ru: '5 шт.', uz: '5 dona.', en: '5 pcs.' },
+        price: 65000,
+        image: '/images/menu/203.png',
+    },
+    {
+        id: 204,
+        category: 'snacks',
+        name: { ru: 'Картофель фри', uz: 'Fri kartoshka', en: 'French Fries' },
+        desc: { ru: 'Картофель фри', uz: 'Fri kartoshka', en: 'French Fries' },
+        price: 15000,
+        image: '/images/menu/204.png',
+    },
+    {
+        id: 205,
+        category: 'snacks',
+        name: { ru: 'Картофель по-деревенски', uz: 'Qishloqcha kartoshka', en: 'Country Style Potatoes' },
+        desc: { ru: 'Картофель по-деревенски', uz: 'Qishloqcha kartoshka', en: 'Country Style Potatoes' },
+        price: 15000,
+        image: '/images/menu/205.png',
+    },
+
+    // ================= СУПЫ =================
+    {
+        id: 301,
+        category: 'soups',
+        name: { ru: 'Том Ям', uz: 'Tom Yam', en: 'Tom Yum' },
+        desc: {
+            ru: 'креветки, грибы шиитаке, кокосовое молоко, помидоры черри, листья каррского лайма, паста том ям, лайм.',
+            uz: 'krevetkalar, shiitake qo\'ziqorinlari, kokos suti, cherri pomidorlari, kaffir laym barglari, tom yam pastasi, laym.',
+            en: 'shrimp, shiitake mushrooms, coconut milk, cherry tomatoes, kaffir lime leaves, tom yum paste, lime.'
+        },
+        price: 50000,
+        image: '/images/menu/301.png',
+    },
+
+    // ================= ВОК =================
+    {
+        id: 400,
+        category: 'wok',
+        name: { ru: 'Собери свой ВОК', uz: 'O\'z VOKingizni yig\'ing', en: 'Build Your WOK' },
+        desc: {
+            ru: 'Выберите основу, минимум 2 ингредиента и соус',
+            uz: 'Asos, kamida 2 ingredient va sousni tanlang',
+            en: 'Choose a base, at least 2 ingredients and a sauce'
+        },
+        price: 0,
+        image: '/images/menu/400.png',
+        isWokBuilder: true,
+    },
+
+    // ================= НАПИТКИ =================
+    {
+        id: 501,
+        category: 'drinks',
+        name: { ru: 'Cappy 0.5', uz: 'Cappy 0.5', en: 'Cappy 0.5' },
+        desc: { ru: '0.5 л', uz: '0.5 l', en: '0.5 l' },
+        price: 13000,
+        image: '/images/menu/501.png',
+    },
+    {
+        id: 502,
+        category: 'drinks',
+        name: { ru: 'Cappy 1 л', uz: 'Cappy 1 l', en: 'Cappy 1 l' },
+        desc: { ru: '1 л', uz: '1 l', en: '1 l' },
+        price: 17000,
+        image: '/images/menu/502.png',
+    },
+    {
+        id: 503,
+        category: 'drinks',
+        name: { ru: 'Fanta 0.5', uz: 'Fanta 0.5', en: 'Fanta 0.5' },
+        desc: { ru: '0.5 л', uz: '0.5 l', en: '0.5 l' },
+        price: 9000,
+        image: '/images/menu/503.png',
+    },
+    {
+        id: 504,
+        category: 'drinks',
+        name: { ru: 'Fanta 1 л', uz: 'Fanta 1 l', en: 'Fanta 1 l' },
+        desc: { ru: '1 л', uz: '1 l', en: '1 l' },
+        price: 14000,
+        image: '/images/menu/504.png',
+    },
+    {
+        id: 505,
+        category: 'drinks',
+        name: { ru: 'Cola 0.5', uz: 'Cola 0.5', en: 'Cola 0.5' },
+        desc: { ru: '0.5 л', uz: '0.5 l', en: '0.5 l' },
+        price: 9000,
+        image: '/images/menu/505.png',
+    },
+    {
+        id: 506,
+        category: 'drinks',
+        name: { ru: 'Cola 1 л', uz: 'Cola 1 l', en: 'Cola 1 l' },
+        desc: { ru: '1 л', uz: '1 l', en: '1 l' },
+        price: 14000,
+        image: '/images/menu/506.png',
+    },
+    {
+        id: 507,
+        category: 'drinks',
+        name: { ru: 'Cola Zero Sugar 0.5', uz: 'Cola Zero Sugar 0.5', en: 'Cola Zero Sugar 0.5' },
+        desc: { ru: '0.5 л', uz: '0.5 l', en: '0.5 l' },
+        price: 9000,
+        image: '/images/menu/507.png',
+    },
+    {
+        id: 508,
+        category: 'drinks',
+        name: { ru: 'Cola Zero Sugar 1 л', uz: 'Cola Zero Sugar 1 l', en: 'Cola Zero Sugar 1 l' },
+        desc: { ru: '1 л', uz: '1 l', en: '1 l' },
+        price: 14000,
+        image: '/images/menu/508.png',
+    },
+    {
+        id: 509,
+        category: 'drinks',
+        name: { ru: 'Fuse Tea 0.5', uz: 'Fuse Tea 0.5', en: 'Fuse Tea 0.5' },
+        desc: { ru: '0.5 л', uz: '0.5 l', en: '0.5 l' },
+        price: 9000,
+        image: '/images/menu/509.png',
+    },
+    {
+        id: 510,
+        category: 'drinks',
+        name: { ru: 'Fuse Tea 1 л', uz: 'Fuse Tea 1 l', en: 'Fuse Tea 1 l' },
+        desc: { ru: '1 л', uz: '1 l', en: '1 l' },
+        price: 14000,
+        image: '/images/menu/510.png',
+    },
+    {
+        id: 511,
+        category: 'drinks',
+        name: { ru: 'Cola / Fanta / Sprite 0.25', uz: 'Cola / Fanta / Sprite 0.25', en: 'Cola / Fanta / Sprite 0.25' },
+        desc: { ru: '0.25 л', uz: '0.25 l', en: '0.25 l' },
+        price: 9000,
+        image: '/images/menu/511.png',
+    },
+    {
+        id: 512,
+        category: 'drinks',
+        name: { ru: 'Cola / Fanta / Sprite 0.45', uz: 'Cola / Fanta / Sprite 0.45', en: 'Cola / Fanta / Sprite 0.45' },
+        desc: { ru: '0.45 л', uz: '0.45 l', en: '0.45 l' },
+        price: 13000,
+        image: '/images/menu/512.png',
     },
 ];

@@ -8,6 +8,7 @@ const userStates = {};
 
 const BUTTONS = {
     menu: '🍣 Меню',
+    wok: '🥡 Собрать ВОК',
     order: '🛒 Корзина',
     delivery: '🚚 Доставка',
     hours: '🕒 Время работы',
@@ -19,6 +20,29 @@ const BUTTONS = {
     deliveryType: '🚚 Доставка',
     pickupType: '🏠 Самовывоз',
 };
+
+const WOK_BASES = [
+    { id: 401, ru: 'Домашняя лапша (с овощами)', price: 20000 },
+    { id: 402, ru: 'Яичная лапша (с овощами)', price: 22000 },
+    { id: 403, ru: 'Гречневая лапша (с овощами)', price: 22000 },
+    { id: 404, ru: 'Пшеничная лапша (с овощами)', price: 22000 },
+    { id: 405, ru: 'Рис (с овощами)', price: 18000 },
+];
+
+const WOK_INGREDIENTS = [
+    { id: 406, ru: 'Говядина', price: 12000 },
+    { id: 407, ru: 'Курица', price: 5000 },
+    { id: 408, ru: 'Шампиньоны', price: 7000 },
+    { id: 409, ru: 'Древесные грибы', price: 5000 },
+    { id: 410, ru: 'Креветка', price: 25000 },
+    { id: 411, ru: 'Лосось', price: 37000 },
+];
+
+const WOK_SAUCES = [
+    { id: 412, ru: 'Острый (пикантный)', price: 3000 },
+    { id: 413, ru: 'Кисло-сладкий (классический)', price: 3000 },
+    { id: 414, ru: 'Терияки (насыщенный)', price: 3000 },
+];
 
 const formatPrice = (price) =>
     price > 0 ? `${new Intl.NumberFormat('ru-RU').format(price)} сум` : 'Уточняйте цену';
@@ -37,9 +61,10 @@ function replyKeyboard(rows, placeholder = 'Выберите действие') 
 
 function mainKeyboard() {
     return replyKeyboard([
-        [BUTTONS.menu, BUTTONS.order],
-        [BUTTONS.delivery, BUTTONS.hours],
-        [BUTTONS.contacts, BUTTONS.info],
+        [BUTTONS.menu, BUTTONS.wok],
+        [BUTTONS.order, BUTTONS.delivery],
+        [BUTTONS.hours, BUTTONS.contacts],
+        [BUTTONS.info],
     ]);
 }
 
@@ -86,7 +111,7 @@ function contactsText() {
 function helpText() {
     return [
         'ℹ️ Я автоответчик Sora Sushi.',
-        'Кнопками снизу можно посмотреть меню, корзину, доставку и контакты.',
+        'Кнопками снизу можно посмотреть меню, собрать ВОК, корзину, доставку и контакты.',
         `Для срочных вопросов звоните: ${PHONE}`,
     ].join('\n');
 }
@@ -137,7 +162,17 @@ async function editMessageReplyMarkup(token, chatId, messageId, replyMarkup) {
     });
 }
 
-// --- МЕНЮ (КНОПКИ) ---
+async function editMessageText(token, chatId, messageId, text, replyMarkup) {
+    return callTelegram(token, 'editMessageText', {
+        chat_id: chatId,
+        message_id: messageId,
+        text,
+        ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
+        disable_web_page_preview: true,
+    });
+}
+
+// --- МЕНЮ ---
 
 function getRolls() {
     return menuData.filter((item) => item.category === 'rolls');
@@ -154,13 +189,15 @@ function menuText() {
 
 function menuInlineKeyboard() {
     const rolls = getRolls();
-    // по 1 кнопке в ряд (можно по 2 — поменяй rows)
     const rows = rolls.map((item) => ([
         {
             text: `${item.name.ru} — ${formatPrice(item.price)}`,
             callback_data: `add:${item.id}`,
         }
     ]));
+    rows.push([
+        { text: '🥡 Собрать ВОК', callback_data: 'wok:start' },
+    ]);
     rows.push([
         { text: '🛒 Корзина', callback_data: 'cart:show' },
         { text: '✅ Оформить заказ', callback_data: 'cart:checkout' },
@@ -181,6 +218,123 @@ function addItemToCart(chatId, item) {
             qty: 1,
         });
     }
+}
+
+// --- ВОК ---
+
+function wokState(chatId) {
+    if (!userStates[chatId] || userStates[chatId].step !== 'wok') {
+        userStates[chatId] = {
+            step: 'wok',
+            wok: {
+                base: null,
+                ingredients: [],
+                sauce: null,
+                stage: 'base',
+            },
+        };
+    }
+    return userStates[chatId].wok;
+}
+
+function wokTotal(wok) {
+    let sum = 0;
+    if (wok.base) sum += wok.base.price;
+    wok.ingredients.forEach((i) => { sum += i.price; });
+    if (wok.sauce) sum += wok.sauce.price;
+    return sum;
+}
+
+function wokBaseKeyboard(wok) {
+    const rows = WOK_BASES.map((item) => ([
+        {
+            text: `${wok.base?.id === item.id ? '✅ ' : ''}${item.ru} — ${formatPrice(item.price)}`,
+            callback_data: `wok:base:${item.id}`,
+        }
+    ]));
+    rows.push([{ text: '❌ Отмена', callback_data: 'wok:cancel' }]);
+    return { inline_keyboard: rows };
+}
+
+function wokIngredientKeyboard(wok) {
+    const rows = WOK_INGREDIENTS.map((item) => {
+        const active = wok.ingredients.some((i) => i.id === item.id);
+        return [{
+            text: `${active ? '✅ ' : '➕ '}${item.ru} — ${formatPrice(item.price)}`,
+            callback_data: `wok:ing:${item.id}`,
+        }];
+    });
+    rows.push([
+        { text: `➡️ Далее (выбрано: ${wok.ingredients.length})`, callback_data: 'wok:toSauce' },
+    ]);
+    rows.push([{ text: '❌ Отмена', callback_data: 'wok:cancel' }]);
+    return { inline_keyboard: rows };
+}
+
+function wokSauceKeyboard(wok) {
+    const rows = WOK_SAUCES.map((item) => ([
+        {
+            text: `${wok.sauce?.id === item.id ? '✅ ' : ''}${item.ru} — ${formatPrice(item.price)}`,
+            callback_data: `wok:sauce:${item.id}`,
+        }
+    ]));
+    rows.push([{ text: '❌ Отмена', callback_data: 'wok:cancel' }]);
+    return { inline_keyboard: rows };
+}
+
+function wokConfirmKeyboard() {
+    return {
+        inline_keyboard: [
+            [{ text: '✅ Добавить в корзину', callback_data: 'wok:confirm' }],
+            [{ text: '🔄 Собрать заново', callback_data: 'wok:restart' }],
+            [{ text: '❌ Отмена', callback_data: 'wok:cancel' }],
+        ],
+    };
+}
+
+function wokBaseText(wok) {
+    return [
+        '🥡 <b>Соберите свой ВОК</b>',
+        '',
+        'Шаг 1 из 3. Выберите основу:',
+    ].join('\n');
+}
+
+function wokIngredientText(wok) {
+    return [
+        '🥡 <b>Соберите свой ВОК</b>',
+        '',
+        `Основа: ${wok.base?.ru || '—'}`,
+        '',
+        'Шаг 2 из 3. Выберите ингредиенты (минимум 1):',
+        'Нажимайте, чтобы добавить или убрать.',
+    ].join('\n');
+}
+
+function wokSauceText(wok) {
+    const ingredients = wok.ingredients.map((i) => i.ru).join(', ') || '—';
+    return [
+        '🥡 <b>Соберите свой ВОК</b>',
+        '',
+        `Основа: ${wok.base?.ru || '—'}`,
+        `Ингредиенты: ${ingredients}`,
+        '',
+        'Шаг 3 из 3. Выберите соус:',
+    ].join('\n');
+}
+
+function wokConfirmText(wok) {
+    const ingredients = wok.ingredients.map((i) => `• ${i.ru} — ${formatPrice(i.price)}`).join('\n');
+    return [
+        '🥡 <b>Ваш ВОК:</b>',
+        '',
+        `Основа: ${wok.base?.ru || '—'} — ${formatPrice(wok.base?.price || 0)}`,
+        'Ингредиенты:',
+        ingredients,
+        `Соус: ${wok.sauce?.ru || '—'} — ${formatPrice(wok.sauce?.price || 0)}`,
+        '',
+        `💰 <b>Итого:</b> ${formatPrice(wokTotal(wok))}`,
+    ].join('\n');
 }
 
 // --- ЛОГИКА КОРЗИНЫ ---
@@ -208,6 +362,7 @@ function cartInlineKeyboard() {
     return {
         inline_keyboard: [
             [{ text: '🍣 Меню', callback_data: 'menu:show' }],
+            [{ text: '🥡 Собрать ВОК', callback_data: 'wok:start' }],
             [{ text: '✅ Оформить заказ', callback_data: 'cart:checkout' }],
             [{ text: '🗑 Очистить корзину', callback_data: 'cart:clear' }],
         ],
@@ -225,7 +380,7 @@ async function handleMessage(token, message, adminChatId) {
 
     const state = userStates[chatId];
 
-    if (state && state.step !== 'idle') {
+    if (state && state.step !== 'idle' && state.step !== 'wok') {
         if (text === '/cancel' || text === 'Отмена') {
             userStates[chatId] = { step: 'idle' };
             await sendMessage(token, chatId, 'Оформление отменено.', mainKeyboard());
@@ -324,7 +479,7 @@ async function handleMessage(token, message, adminChatId) {
             chatId,
             [
                 '🍣 Добро пожаловать в Sora Sushi!',
-                'Здесь можно посмотреть меню и заказать напрямую в боте.',
+                'Здесь можно посмотреть меню, собрать ВОК и заказать напрямую в боте.',
             ].join('\n\n')
         );
         return;
@@ -332,6 +487,13 @@ async function handleMessage(token, message, adminChatId) {
 
     if (command === '/menu' || text === BUTTONS.menu) {
         await sendMessage(token, chatId, menuText(), menuInlineKeyboard());
+        return;
+    }
+
+    if (command === '/wok' || text === BUTTONS.wok) {
+        userStates[chatId] = { step: 'wok', wok: { base: null, ingredients: [], sauce: null, stage: 'base' } };
+        const wok = wokState(chatId);
+        await sendMessage(token, chatId, wokBaseText(wok), wokBaseKeyboard(wok));
         return;
     }
 
@@ -405,6 +567,12 @@ async function handleMessage(token, message, adminChatId) {
         await sendMessage(token, chatId, menuText(), menuInlineKeyboard());
         return;
     }
+    if (/(вок|wok)/.test(normalizedText)) {
+        userStates[chatId] = { step: 'wok', wok: { base: null, ingredients: [], sauce: null, stage: 'base' } };
+        const wok = wokState(chatId);
+        await sendMessage(token, chatId, wokBaseText(wok), wokBaseKeyboard(wok));
+        return;
+    }
 
     await sendMessage(
         token,
@@ -422,7 +590,7 @@ async function handleCallback(token, callback, adminChatId) {
     const data = callback.data || '';
 
     try {
-        // Добавление товара
+        // Добавление товара из меню
         if (data.startsWith('add:')) {
             const id = Number(data.split(':')[1]);
             const item = getRolls().find((i) => i.id === id);
@@ -494,6 +662,152 @@ async function handleCallback(token, callback, adminChatId) {
             });
             userStates[chatId] = { step: 'deliveryType' };
             await sendMessage(token, chatId, '🚚 Выберите способ получения:', deliveryTypeKeyboard());
+            return;
+        }
+
+        // ===== ВОК =====
+        if (data === 'wok:start') {
+            await callTelegram(token, 'answerCallbackQuery', {
+                callback_query_id: callback.id,
+                text: 'Собираем ВОК',
+            });
+            userStates[chatId] = { step: 'wok', wok: { base: null, ingredients: [], sauce: null, stage: 'base' } };
+            const wok = wokState(chatId);
+            await sendMessage(token, chatId, wokBaseText(wok), wokBaseKeyboard(wok));
+            return;
+        }
+
+        if (data === 'wok:cancel') {
+            delete userStates[chatId];
+            await callTelegram(token, 'answerCallbackQuery', {
+                callback_query_id: callback.id,
+                text: 'Отменено',
+            });
+            if (chatId) {
+                await sendMessage(token, chatId, 'Сборка ВОК отменена.', mainKeyboard());
+            }
+            return;
+        }
+
+        if (data === 'wok:restart') {
+            userStates[chatId] = { step: 'wok', wok: { base: null, ingredients: [], sauce: null, stage: 'base' } };
+            const wok = wokState(chatId);
+            await callTelegram(token, 'answerCallbackQuery', {
+                callback_query_id: callback.id,
+                text: 'Собираем заново',
+            });
+            if (chatId && messageId) {
+                await editMessageText(token, chatId, messageId, wokBaseText(wok), wokBaseKeyboard(wok));
+            } else {
+                await sendMessage(token, chatId, wokBaseText(wok), wokBaseKeyboard(wok));
+            }
+            return;
+        }
+
+        if (data.startsWith('wok:base:')) {
+            const id = Number(data.split(':')[2]);
+            const item = WOK_BASES.find((i) => i.id === id);
+            const wok = wokState(chatId);
+            wok.base = item || null;
+            wok.stage = 'ingredients';
+            await callTelegram(token, 'answerCallbackQuery', {
+                callback_query_id: callback.id,
+                text: item ? `Основа: ${item.ru}` : 'Основа выбрана',
+            });
+            if (chatId && messageId) {
+                await editMessageText(token, chatId, messageId, wokIngredientText(wok), wokIngredientKeyboard(wok));
+            }
+            return;
+        }
+
+        if (data.startsWith('wok:ing:')) {
+            const id = Number(data.split(':')[2]);
+            const item = WOK_INGREDIENTS.find((i) => i.id === id);
+            const wok = wokState(chatId);
+            if (item) {
+                const exists = wok.ingredients.find((i) => i.id === item.id);
+                if (exists) {
+                    wok.ingredients = wok.ingredients.filter((i) => i.id !== item.id);
+                } else {
+                    wok.ingredients.push(item);
+                }
+            }
+            await callTelegram(token, 'answerCallbackQuery', {
+                callback_query_id: callback.id,
+                text: item
+                    ? `${wok.ingredients.some((i) => i.id === item.id) ? '✅ Добавлено' : 'Убрано'}: ${item.ru}`
+                    : 'OK',
+            });
+            if (chatId && messageId) {
+                await editMessageText(token, chatId, messageId, wokIngredientText(wok), wokIngredientKeyboard(wok));
+            }
+            return;
+        }
+
+        if (data === 'wok:toSauce') {
+            const wok = wokState(chatId);
+            if (wok.ingredients.length < 1) {
+                await callTelegram(token, 'answerCallbackQuery', {
+                    callback_query_id: callback.id,
+                    text: 'Выберите минимум 1 ингредиент',
+                    show_alert: true,
+                });
+                return;
+            }
+            wok.stage = 'sauce';
+            await callTelegram(token, 'answerCallbackQuery', {
+                callback_query_id: callback.id,
+                text: 'К выбору соуса',
+            });
+            if (chatId && messageId) {
+                await editMessageText(token, chatId, messageId, wokSauceText(wok), wokSauceKeyboard(wok));
+            }
+            return;
+        }
+
+        if (data.startsWith('wok:sauce:')) {
+            const id = Number(data.split(':')[2]);
+            const item = WOK_SAUCES.find((i) => i.id === id);
+            const wok = wokState(chatId);
+            wok.sauce = item || null;
+            wok.stage = 'confirm';
+            await callTelegram(token, 'answerCallbackQuery', {
+                callback_query_id: callback.id,
+                text: item ? `Соус: ${item.ru}` : 'Соус выбран',
+            });
+            if (chatId && messageId) {
+                await editMessageText(token, chatId, messageId, wokConfirmText(wok), wokConfirmKeyboard());
+            }
+            return;
+        }
+
+        if (data === 'wok:confirm') {
+            const wok = wokState(chatId);
+            if (!wok.base || wok.ingredients.length < 1 || !wok.sauce) {
+                await callTelegram(token, 'answerCallbackQuery', {
+                    callback_query_id: callback.id,
+                    text: 'Заполните все шаги',
+                    show_alert: true,
+                });
+                return;
+            }
+
+            const comboName = `ВОК: ${wok.base.ru}, ${wok.ingredients.map((i) => i.ru).join(', ')}, соус ${wok.sauce.ru}`;
+            addItemToCart(chatId, {
+                id: `wok-${Date.now()}`,
+                name: { ru: comboName },
+                price: wokTotal(wok),
+            });
+
+            await callTelegram(token, 'answerCallbackQuery', {
+                callback_query_id: callback.id,
+                text: '✅ ВОК добавлен в корзину',
+            });
+
+            delete userStates[chatId];
+            if (chatId) {
+                await sendMessage(token, chatId, `✅ ВОК добавлен в корзину.\n\n${getCartText(chatId)}`, cartInlineKeyboard());
+            }
             return;
         }
 
