@@ -2,6 +2,7 @@ import { menuData } from '@/data/menu'; // ПОДГОНИ ПУТЬ ПОД СВО
 
 const PHONE = '+998 70 165 99 66';
 const MAP_URL = 'https://yandex.uz/maps/-/CXsZQVkX';
+const SITE_URL = 'https://sora-sushi.uz'; // ПОДСТАВЬ СВОЙ ДОМЕН
 
 const userCarts = {};
 const userStates = {};
@@ -13,6 +14,7 @@ const BUTTONS = {
     delivery: '🚚 Доставка',
     hours: '🕒 Время работы',
     contacts: '📍 Контакты',
+    site: '🌐 Наш сайт',
     info: 'ℹ️ Помощь',
     home: '🏠 Главное меню',
     checkout: '✅ Оформить заказ',
@@ -64,7 +66,7 @@ function mainKeyboard() {
         [BUTTONS.menu, BUTTONS.wok],
         [BUTTONS.order, BUTTONS.delivery],
         [BUTTONS.hours, BUTTONS.contacts],
-        [BUTTONS.info],
+        [BUTTONS.site, BUTTONS.info],
     ]);
 }
 
@@ -104,7 +106,7 @@ function contactsText() {
         '📍 Sora Sushi Bukhara',
         'Адрес: ул. Пиридастир, 308.',
         `Телефон: ${PHONE}`,
-        'Карта и социальные сети доступны по кнопкам ниже.',
+        'Карта, сайт и социальные сети доступны по кнопкам ниже.',
     ].join('\n');
 }
 
@@ -127,6 +129,7 @@ async function sendUrlButtons(token, chatId, buttons, prompt = 'Откройте
 }
 
 const CONTACT_BUTTONS = [
+    { text: '🌐 Наш сайт', url: SITE_URL },
     { text: '🗺 Открыть карту', url: MAP_URL },
     { text: '📸 Instagram', url: 'https://www.instagram.com/sorasushi_bukhara' },
     { text: '✈️ Telegram', url: 'https://t.me/sorasushi_bukhara' },
@@ -540,6 +543,13 @@ async function handleMessage(token, message, adminChatId) {
         return;
     }
 
+    if (text === BUTTONS.site) {
+        await sendMessage(token, chatId, '🌐 Наш сайт:', inlineUrlKeyboard([
+            { text: '🌐 Открыть сайт', url: SITE_URL }
+        ]));
+        return;
+    }
+
     if (text === BUTTONS.info || command === '/help') {
         await sendMessage(token, chatId, helpText());
         return;
@@ -573,6 +583,12 @@ async function handleMessage(token, message, adminChatId) {
         await sendMessage(token, chatId, wokBaseText(wok), wokBaseKeyboard(wok));
         return;
     }
+    if (/(сайт|site|web)/.test(normalizedText)) {
+        await sendMessage(token, chatId, '🌐 Наш сайт:', inlineUrlKeyboard([
+            { text: '🌐 Открыть сайт', url: SITE_URL }
+        ]));
+        return;
+    }
 
     await sendMessage(
         token,
@@ -590,7 +606,6 @@ async function handleCallback(token, callback, adminChatId) {
     const data = callback.data || '';
 
     try {
-        // Добавление товара из меню
         if (data.startsWith('add:')) {
             const id = Number(data.split(':')[1]);
             const item = getRolls().find((i) => i.id === id);
